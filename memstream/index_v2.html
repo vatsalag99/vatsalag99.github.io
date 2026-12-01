@@ -491,7 +491,7 @@ footer{margin-top:64px;padding:28px 0 44px;border-top:1px solid var(--line);colo
           <p class="kvstep" data-s="1"><b>1. Compare:</b> Each patch key in frame <i>K</i><sub>t</sub> is compared against the key at the <b>same spatial location</b> in <i>K</i><sub>t&minus;1</sub>.</p>
           <p class="kvstep" data-s="2"><b>2. Score:</b> Static background patches have cosine similarity near 1, whereas regions with motion or appearance change have lower similarity.</p>
           <p class="kvstep" data-s="3"><b>3. Keep:</b> AKS retains the <b>k least similar</b> keys per frame and drops redundant background keys from the active attention window.</p>
-          <p class="kvstep" data-s="4"><b>4. Attend:</b> Incoming frame <i>t</i>+1 attends only to the retained keys across the window (<b>12 of 48 keys</b> in this toy example), while full K/V states are still cached.</p>
+          <p class="kvstep" data-s="4"><b>4. Attend:</b> Incoming frame <i>t</i>+1 attends only to the retained keys across the window (<b>12 of 48 keys</b> in this toy example), while full K/V states are still cached. The first frame in the window has no previous frame to compare against, so it keeps a uniform (dilated) sample of patches.</p>
         </div>
         <p class="cap">Toy 4&times;4 grid with k&nbsp;=&nbsp;4. With Qwen2.5-VL-7B (~256 tokens/frame), AKS retains ~16 keys per frame (~16&times; window compression).</p>
       </div>
@@ -807,7 +807,7 @@ document.querySelectorAll('.term').forEach(b => {
   }
   function playRet() {
     clear(); mark('ret'); setEnc(N - 1);
-    [win, kvArrow, kvLbl].forEach(e => e.style.opacity = .12); swa.style.opacity = 0;
+    win.style.opacity = 0; [kvArrow, kvLbl].forEach(e => e.style.opacity = .12); swa.style.opacity = 0;
     if (reduce) { setRet(4); return; }
     setRet(0);
     [[1, 200], [2, 1000], [3, 1900], [4, 2800]].forEach(([p, d]) => timers.push(setTimeout(() => setRet(p), d)));
@@ -1001,8 +1001,11 @@ fetch('./static/data/recall_vs_tpf.json').then(r => r.json()).then(d => {
   T(18, Y2 - 50, 'Window seen by the next frame', { 'font-size': 20, fill: C.mute }, gWin);
   el('rect', { x: W2[0] - 8, y: Y2 - 14, width: W2[2] + GW - W2[0] + 16, height: GW + 52, rx: 6, fill: 'none', stroke: '#2f6fd1', 'stroke-width': 2, 'stroke-dasharray': '7 5' }, gWin);
   const winCells = [], groups = [];
+  // the first frame of the window has no previous frame to compare with, so it keeps a uniform
+  // (dilated) subset of patches: every other row and column
+  const dilated = new Set([0, 2, 2 * G, 2 * G + 2]);
   [F - 2, F - 1, F].forEach((f, w) => {
-    const ks = keptSet(f);
+    const ks = w === 0 ? dilated : keptSet(f);
     KL(W2[w] + GW / 2, Y2 + GW + 28, f === F ? 't' : `t\u2212${F - f}`, gWin, { 'font-size': 21 });
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) {
@@ -1011,7 +1014,11 @@ fetch('./static/data/recall_vs_tpf.json').then(r => r.json()).then(d => {
       if (on) { const x = W2[w] + c * (CS + GAP), y = Y2 + r * (CS + GAP); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + CS); y1 = Math.max(y1, y + CS); }
     }
     groups.push({ x0, y0, x1, y1 });
-    el('rect', { x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 5, fill: 'none', stroke: C.aks, 'stroke-width': 2.6 }, gWin);
+    if (w === 0) {  // scattered picks: outline each kept patch
+      for (const i of ks) { const r = Math.floor(i / G), c = i % G; el('rect', { x: W2[w] + c * (CS + GAP) - 2, y: Y2 + r * (CS + GAP) - 2, width: CS + 4, height: CS + 4, rx: 4, fill: 'none', stroke: C.aks, 'stroke-width': 2.6 }, gWin); }
+    } else {
+      el('rect', { x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 5, fill: 'none', stroke: C.aks, 'stroke-width': 2.6 }, gWin);
+    }
   });
   // query: next frame t+1
   [0, 1, 2].forEach(k => el('rect', { x: QX, y: Y2 + 6 + k * 26, width: 22, height: 22, fill: C.q, stroke: C.qS, 'stroke-width': 1.2 }, gWin));
