@@ -6,7 +6,8 @@
 <meta name="description" content="Going Down Memory Lane: Scaling Tokens for Video Stream Understanding with Dynamic KV-Cache Memory">
 <title>MemStream: Going Down Memory Lane</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
@@ -15,78 +16,71 @@
 @font-face{font-family:"DejaVu Serif";src:url(https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSerif-Italic.ttf) format("truetype");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"DejaVu Serif";src:url(https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSerif-Bold.ttf) format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{
-  --bg:#f3f7fd; --bg2:#e8eef8; --card:#ffffff; --ink:#1c1c1e; --ink2:#55555c; --ink3:#8a8a90;
-  --line:rgba(0,0,0,.10); --line2:rgba(0,0,0,.22);
+  --bg:#ffffff; --bg2:#f4f5f7; --card:#ffffff; --ink:#1d1d1f; --ink2:#4a4a50; --ink3:#76767e;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.20);
   --ms:#5b7bd5; --ms-wash:rgba(91,123,213,.10); --ms-deep:#2f4fa8;
   --rekv:#e8908f; --rekv-deep:#c0504f; --aks:#f0a03c; --clue:#3a9a4a; --clue-wash:rgba(58,154,74,.16);
-  --serif:"Source Serif 4",Georgia,serif; --sans:"Helvetica Neue","Segoe UI",Helvetica,Arial,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
-  --r:14px; --maxw:1040px;
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:8px; --maxw:980px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--ms-deep)}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.68 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ms-deep);text-decoration:none}
+a:hover{text-decoration:underline}
 img{max-width:100%;display:block}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-h1,h2,h3{font-family:var(--serif);line-height:1.15;letter-spacing:-.01em;margin:0}
-h2{font-size:2.1rem;font-weight:600;margin-bottom:.5rem;color:var(--ms-deep)}
-h3{font-size:1.35rem;font-weight:600;margin:0 0 .6rem;color:var(--ink)}
-p{margin:.6rem 0}
-b,strong{font-weight:600}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;letter-spacing:-.01em;margin:0;color:var(--ink)}
+h2{font-size:1.85rem;font-weight:600;margin-bottom:.55rem}
+h3{font-size:1.28rem;font-weight:600;margin:0 0 .55rem}
+p{margin:.65rem 0;color:var(--ink2)}
+b,strong{font-weight:600;color:var(--ink)}
 
 /* nav */
-.nav{position:sticky;top:0;z-index:50;background:rgba(243,247,253,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:6px;height:56px;overflow-x:auto;scrollbar-width:none}
-.nav .brand{font-family:var(--serif);font-weight:700;font-size:1.1rem;margin-right:14px;color:var(--ink);text-decoration:none;white-space:nowrap}
-.nav a.lk{color:var(--ink2);text-decoration:none;font-size:.88rem;font-weight:500;padding:6px 10px;border-radius:999px;white-space:nowrap}
-.nav a.lk:hover{background:var(--bg2);color:var(--ink)}
-.nav a.lk.on{background:var(--ms-wash);color:var(--ms-deep)}
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:4px;height:52px;overflow-x:auto;scrollbar-width:none}
+.nav .brand{font-family:var(--serif);font-weight:700;font-size:1.05rem;margin-right:14px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav a.lk{color:var(--ink2);text-decoration:none;font-size:.86rem;font-weight:500;padding:5px 10px;border-radius:6px;white-space:nowrap}
+.nav a.lk:hover{background:var(--bg2);color:var(--ink);text-decoration:none}
+.nav a.lk.on{background:var(--bg2);color:var(--ink);font-weight:600}
 .nav .sp{flex:1}
-.nav .top{font-size:.88rem;color:var(--ink3);text-decoration:none;padding:6px 8px}
+.nav .top{font-size:.84rem;color:var(--ink3);text-decoration:none;padding:5px 8px}
 
 /* hero */
-.hero{padding:56px 0 24px;text-align:center}
-.hero h1{font-size:clamp(2rem,4.2vw,3.1rem);font-weight:600}
-.hero h1 .k{color:var(--ms-deep)}
-.authors{margin-top:18px;font-size:1.05rem}
-.authors a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line2);margin:0 8px}
-.affil{color:var(--ink2);font-size:.92rem;margin-top:6px}
-.btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;font-size:.92rem;border:0;cursor:pointer}
-.btn:hover{background:#000}
+.hero{padding:52px 0 16px;text-align:center}
+.hero h1{font-size:clamp(1.9rem,3.8vw,2.75rem);font-weight:600;line-height:1.18;max-width:880px;margin:0 auto}
+.authors{margin-top:18px;font-size:1.05rem;color:var(--ink)}
+.authors a{color:var(--ms-deep);text-decoration:none}
+.authors a:hover{text-decoration:underline}
+.authors .au{display:inline-block;margin:0 6px}
+.affil{color:var(--ink2);font-size:.94rem;margin-top:6px}
+.venue{color:var(--ink);font-weight:600;font-size:.98rem;margin-top:6px}
+.btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0 8px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#29292d;color:#fff;text-decoration:none;font-weight:500;font-size:.9rem;border:1px solid transparent;cursor:pointer}
+.btn:hover{background:#111;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
-.tldr{max-width:760px;margin:26px auto 28px;font-size:1.12rem;color:var(--ink2)}
+.btn.ghost:hover{background:var(--bg2)}
+.tldr{max-width:780px;margin:22px auto 26px;font-size:1.02rem;line-height:1.6;color:var(--ink2)}
 .tldr b{color:var(--ink)}
-.teaser{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.05)}
-.cap{font-size:.86rem;color:var(--ink3);margin-top:10px;line-height:1.5}
+.teaser{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.cap{font-size:.85rem;color:var(--ink3);margin-top:10px;line-height:1.5}
 
 /* sections */
-section.part{padding:72px 0 8px}
-.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ms-deep);margin-bottom:12px}
-.lede{font-size:1.1rem;color:var(--ink2);max-width:780px}
-.block{margin-top:44px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+section.part{padding:52px 0 8px;border-top:1px solid var(--line);margin-top:44px}
+section.part#abstract{margin-top:24px}
+.lede{font-size:1.03rem;color:var(--ink2);max-width:780px;margin-top:.35rem}
+.block{margin-top:38px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
 .grid2.wide-r{grid-template-columns:5fr 6fr}
 @media(max-width:860px){.grid2,.grid2.wide-r{grid-template-columns:1fr}}
-.card{background:var(--card);border-radius:var(--r);padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
-.pts{padding-left:1.1em;margin:.4rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.pts{padding-left:1.15em;margin:.5rem 0;color:var(--ink2)}
 .pts li{margin:.35rem 0}
 
-.take{margin-top:22px;border-left:4px solid var(--ms);background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);border-radius:0 10px 10px 0;padding:14px 18px}
-.take .h{font:600 .78rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ms-deep);margin-bottom:6px}
-.take p{margin:0;color:var(--ink)}
-
-details.deep{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-details.deep summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:600;font-size:.92rem;color:var(--ink2);display:flex;align-items:center;gap:10px}
-details.deep summary::-webkit-details-marker{display:none}
-details.deep summary .pl{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bg2);transition:transform .25s}
-details.deep[open] summary .pl{transform:rotate(45deg)}
-details.deep .body{padding:0 16px 12px;color:var(--ink2);font-size:.95rem}
-
 /* controls */
-.seg{display:inline-flex;background:var(--bg2);border-radius:999px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;font:500 .86rem var(--sans);padding:6px 14px;border-radius:999px;cursor:pointer;color:var(--ink2)}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg{display:inline-flex;background:var(--bg2);border-radius:6px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;font:500 .84rem var(--sans);padding:5px 12px;border-radius:5px;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .ctrls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:10px 0 12px;font-size:.88rem;color:var(--ink2)}
 .ctrls label{display:inline-flex;align-items:center;gap:8px}
 input[type=range]{accent-color:var(--ms)}
@@ -104,9 +98,9 @@ input[type=range]{accent-color:var(--ms)}
 .pixpair figcaption{font-size:.8rem;color:var(--ink2);text-align:center;margin-top:6px;font-weight:500}
 
 /* steps */
-.steps{counter-reset:s;list-style:none;padding:0;margin:.6rem 0 1.1rem}
-.steps li{counter-increment:s;position:relative;padding-left:42px;margin:.8rem 0;line-height:1.5}
-.steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--ms);color:#fff;font:600 .85rem/28px var(--sans);text-align:center}
+.steps{padding-left:1.35em;margin:.6rem 0 1rem;color:var(--ink2)}
+.steps li{margin:.45rem 0;line-height:1.55;padding-left:4px}
+.steps li::marker{font-weight:600;color:var(--ink)}
 
 /* charts */
 svg.chart{width:100%;height:auto;overflow:visible}
@@ -118,13 +112,13 @@ svg.chart .ln{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:roun
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink2);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .heat{display:grid;grid-template-columns:1fr;gap:8px}
-.heat img{width:100%;aspect-ratio:1/1;object-fit:fill;border-radius:8px;image-rendering:pixelated}
+.heat img{width:100%;aspect-ratio:1/1;object-fit:fill;border-radius:6px;image-rendering:pixelated}
 
 /* kv-cache diagram */
 .kvd svg{width:100%;height:auto;display:block}
 .kvd svg text{font-family:"DejaVu Serif",Georgia,serif}
-.kvd .kvstep{margin:0;display:none}
-.kvd .kvstep.on{display:block;animation:fade .35s ease}
+.kvd .kvstep{margin:8px 0 0;display:none;color:var(--ink2);font-size:.95rem}
+.kvd .kvstep.on{display:block}
 .kvd .fr,.kvd .cell,.kvd .bar,.kvd .flow{transition:all .45s ease}
 .kvd .ansPill{transform-box:fill-box;transform-origin:center}
 .kvd g.flow[style*="opacity: 1"] .ansPill{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
@@ -133,42 +127,35 @@ svg.chart .ln{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:roun
 
 /* inline term popover */
 .term-wrap{position:relative;display:inline}
-.term{font:inherit;color:var(--ms-deep);background:none;border:0;padding:0;cursor:pointer;border-bottom:1.5px dashed var(--ms);line-height:inherit}
+.term{font:inherit;color:var(--ms-deep);background:none;border:0;padding:0;cursor:pointer;border-bottom:1px dotted var(--ms);line-height:inherit}
 .term:hover,.term[aria-expanded=true]{color:var(--ink);border-bottom-style:solid}
-.pop{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:320px;max-width:80vw;background:var(--ink);color:#fff;font-size:.86rem;line-height:1.5;font-weight:400;padding:12px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:20;animation:popin .18s ease}
+.pop{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:320px;max-width:80vw;background:var(--ink);color:#fff;font-size:.85rem;line-height:1.5;font-weight:400;padding:12px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.16);z-index:20}
 .pop b{color:#fff}
-.pop::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--ink)}
-@keyframes popin{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.pop::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
 
 /* scrolling table of contents */
 .toc{display:none}
-@media(min-width:1240px){
+@media(min-width:1280px){
   .nav{display:none}
-  body{padding-left:250px}
-  .toc{display:block;position:fixed;left:28px;top:40px;width:200px;max-height:calc(100vh - 80px);overflow-y:auto;scrollbar-width:none;font-size:.86rem}
-  .toc-title{font-family:var(--serif);font-weight:700;font-size:1.15rem;margin-bottom:14px}
-  .toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+  body{padding-left:230px}
+  .toc{display:block;position:fixed;left:28px;top:44px;width:190px;max-height:calc(100vh - 88px);overflow-y:auto;scrollbar-width:none;font-size:.84rem}
+  .toc-title{font-family:var(--serif);font-weight:700;font-size:1.05rem;margin-bottom:12px;color:var(--ink)}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
   .toc li{margin:0}
-  .toc a{display:block;color:var(--ink3);text-decoration:none;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;line-height:1.35;transition:color .2s,border-color .2s}
-  .toc a:hover{color:var(--ink)}
-  .toc a.top-lvl{font-weight:600;color:var(--ink2);margin-top:6px}
-  .toc ol ol{border-left:0;max-height:0;overflow:hidden;transition:max-height .35s ease}
+  .toc a{display:block;color:var(--ink3);text-decoration:none;padding:4px 0 4px 12px;margin-left:-1px;border-left:2px solid transparent;line-height:1.35;transition:color .15s,border-color .15s}
+  .toc a:hover{color:var(--ink);text-decoration:none}
+  .toc a.top-lvl{font-weight:500;color:var(--ink2);margin-top:5px}
+  .toc ol ol{border-left:0;max-height:0;overflow:hidden;transition:max-height .3s ease}
   .toc li.open>ol{max-height:400px}
-  .toc ol ol a{padding-left:26px;font-size:.82rem}
-  .toc a.on{color:var(--ms-deep);border-left-color:var(--ms)}
-  .toc a.top-lvl.on-parent{color:var(--ink)}
-  .toc-top{display:inline-block;margin-top:18px;color:var(--ink3);text-decoration:none;font-size:.8rem}
-  .toc-top:hover{color:var(--ink)}
+  .toc ol ol a{padding-left:22px;font-size:.8rem}
+  .toc a.on{color:var(--ms-deep);border-left-color:var(--ms);font-weight:600}
+  .toc a.top-lvl.on-parent{color:var(--ink);font-weight:600}
+  .toc-top{display:inline-block;margin-top:16px;color:var(--ink3);text-decoration:none;font-size:.8rem}
+  .toc-top:hover{color:var(--ink);text-decoration:none}
 }
 
-/* takeaway panel (separate, serif) */
-.kv-foot{margin-top:18px;padding:20px 26px 22px;background:#e2ebf8;border-radius:var(--r);text-align:center}
-.kv-foot p{margin:0;color:var(--ink2);font-family:var(--serif);font-size:1.12rem}
-.kv-foot .kv-foot-q{margin-top:8px;color:#1f5ca0;font-family:var(--serif);font-weight:600;font-style:normal;font-size:1.3rem}
-
 /* symptom explorer */
-.simcard{margin-top:20px}
+.simcard{margin-top:18px}
 .simgrid{display:grid;grid-template-columns:1.45fr 1fr;gap:26px;align-items:start}
 @media(max-width:860px){.simgrid{grid-template-columns:1fr}}
 .heatrow{display:block}
@@ -182,90 +169,61 @@ svg.chart .ln{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:roun
 #recallTpf text{font-size:13px}
 #simChart text{font-size:13px}
 
-/* problem -> fix table */
-.pf{padding:6px 26px}
-.pf-row{display:grid;grid-template-columns:1fr 48px 1fr;align-items:center;gap:12px;padding:18px 0;border-top:1px solid var(--line)}
-.pf-row:first-child{border-top:0}
-.pf-head{padding:14px 0 10px}
-.pf-head span{font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
-.pf-p{font-family:var(--serif);font-size:1.12rem;line-height:1.45;color:var(--ink)}
-.pf-ar{text-align:center;font-size:1.5rem;color:var(--ms)}
-.pf-f b{display:block;font-family:var(--serif);font-size:1.2rem;color:var(--ms-deep);font-weight:600}
-.pf-f span{display:block;color:var(--ink2);font-size:.95rem;margin-top:2px}
-@media(max-width:700px){.pf-row{grid-template-columns:1fr}.pf-ar{transform:rotate(90deg)}.pf-head{display:none}}
-
-/* checkpoint */
-.check{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
-@media(max-width:700px){.check{grid-template-columns:1fr}}
-.check .c{border-radius:var(--r);padding:18px 20px;background:var(--card);border:1px solid var(--line)}
-.check .c .pr{color:var(--rekv-deep);font-weight:600}
-.check .c .fx{color:var(--ms-deep);font-weight:600}
-.check .arrow{color:var(--ink3);margin:6px 0}
-
 /* aks demo */
 .aks .ak{transition:all .45s ease}
 /* case picker, strips */
-.seg.wrapx{flex-wrap:wrap;border-radius:18px}
-.casebox{font-size:.92rem;color:var(--ink2);background:var(--bg2);border-radius:10px;padding:12px 14px;margin-top:4px}
+.seg.wrapx{flex-wrap:wrap;border-radius:6px}
+.casebox{font-size:.9rem;color:var(--ink2);background:var(--bg2);border-radius:6px;padding:11px 14px;margin-top:4px}
 .casebox b{color:var(--ink)}
 .strip svg{width:100%;display:block}
 .strip text{font-family:var(--sans);font-size:12px;fill:var(--ink2)}
 .thumbs{display:grid;grid-template-columns:1fr;gap:18px;margin-top:16px}
-.thumbs h4{margin:0 0 8px;font:600 .92rem var(--sans);color:var(--ink2)}
+.thumbs h4{margin:0 0 8px;font:600 .9rem var(--sans);color:var(--ink2)}
 .thumbs .row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:700px){.thumbs .row{grid-template-columns:repeat(2,1fr)}}
 .thumbs figure{margin:0}
-.thumbs img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px}
-.thumbs figcaption{font:500 .8rem var(--mono);color:var(--ink3);text-align:center;margin-top:4px}
-.thumbs .bad img{outline:3px solid var(--rekv);outline-offset:-3px}
-.thumbs .good img{outline:3px solid var(--clue);outline-offset:-3px}
+.thumbs img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:5px}
+.thumbs figcaption{font:500 .78rem var(--mono);color:var(--ink3);text-align:center;margin-top:4px}
+.thumbs .bad img{outline:2.5px solid var(--rekv);outline-offset:-2.5px}
+.thumbs .good img{outline:2.5px solid var(--clue);outline-offset:-2.5px}
 .tl{margin-top:12px}
 .tl svg{width:100%;display:block}
 .tl text{font-family:var(--sans);font-size:12px;fill:var(--ink2)}
 
 /* rrf */
-table.rr{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:6px}
-table.rr th,table.rr td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line)}
-table.rr th{font-weight:600;color:var(--ink2);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
-table.rr td.f{font-family:var(--mono);text-align:left}
-table.rr tr.clue td.f::after{content:" clue";font:600 .66rem var(--sans);color:var(--clue);margin-left:4px}
-table.rr tr.hit td{background:var(--ms-wash)}
-table.rr tr.hit.clue td{background:var(--clue-wash)}
-table.rr .bar{height:8px;border-radius:4px;background:var(--ms);transition:width .35s ease}
-.formula{font-family:var(--serif);font-size:1.25rem;text-align:center;padding:14px;background:var(--bg2);border-radius:10px;margin:10px 0}
+.formula{font-family:var(--serif);font-size:1.18rem;text-align:center;padding:12px 16px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;margin:12px 0;color:var(--ink)}
 
 /* tabs */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:18px}
-.tabs button{border:0;background:none;padding:10px 14px;font:500 .95rem var(--sans);color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ms)}
+.tabs button{border:0;background:none;padding:9px 14px;font:500 .92rem var(--sans);color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--ms)}
 .tabpane[hidden]{display:none}
-.tabpane img.plot{width:92%;margin:0 auto 6px}
+.tabpane img.plot{width:92%;margin:0 auto 10px}
 @media(max-width:700px){.tabpane img.plot{width:100%}}
 .chartbox{position:relative;height:340px}
 
 /* stepper */
 .stepper{position:relative}
-.stepper .stage{position:relative;overflow:hidden;border-radius:12px;background:var(--card)}
+.stepper .stage{position:relative;overflow:hidden;border-radius:var(--r);background:var(--card)}
 .stepper .slide{display:none}
-.stepper .slide.on{display:block;animation:fade .4s ease}
-@keyframes fade{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.stepper .slide.on{display:block}
 .stepper .nav2{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
-.stepper .nav2 button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-size:1rem}
+.stepper .nav2 button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-size:.95rem;color:var(--ink)}
+.stepper .nav2 button:hover{background:var(--bg2)}
 .dots{display:flex;gap:6px}
 .dots span{width:8px;height:8px;border-radius:50%;background:var(--line2);cursor:pointer}
 .dots span.on{background:var(--ms)}
 
 /* bib */
-pre.bib{background:#1d1f24;color:#e6e6e6;border-radius:12px;padding:18px 20px;font:13px/1.55 var(--mono);overflow-x:auto;margin:0}
+pre.bib{background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:var(--r);padding:16px 18px;font:13px/1.55 var(--mono);overflow-x:auto;margin:0}
 .bibwrap{position:relative}
-.bibwrap .btn{position:absolute;top:12px;right:12px;padding:6px 12px;font-size:.8rem;background:#3a3d45}
+.bibwrap .btn{position:absolute;top:10px;right:10px;padding:5px 11px;font-size:.78rem;background:var(--card);color:var(--ink);border:1px solid var(--line2)}
+.bibwrap .btn:hover{background:#ebebee}
 
-footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);color:var(--ink3);font-size:.85rem;text-align:center}
+footer{margin-top:64px;padding:28px 0 44px;border-top:1px solid var(--line);color:var(--ink3);font-size:.85rem;text-align:center}
 
-/* reveal */
-.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-.rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.stepper .slide.on{animation:none}}
+.rv{opacity:1;transform:none}
 </style>
 </head>
 <body id="top">
@@ -274,9 +232,9 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
   <div class="wrap">
     <a class="brand" href="#top">MemStream</a>
     <a class="lk" href="#abstract">Abstract</a>
-    <a class="lk" href="#setting">Setting</a>
-    <a class="lk" href="#breaks">What breaks</a>
-    <a class="lk" href="#fixes">Two fixes</a>
+    <a class="lk" href="#setting">Background</a>
+    <a class="lk" href="#breaks">Motivation</a>
+    <a class="lk" href="#fixes">Method</a>
     <a class="lk" href="#results">Results</a>
     <a class="lk" href="#examples">Examples</a>
     <a class="lk" href="#bibtex">BibTeX</a>
@@ -290,34 +248,35 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
 <!-- ============ HERO ============ -->
 <header class="hero">
   <div class="wrap">
-    <h1>Going Down Memory Lane:<br>Scaling Tokens for <span class="k">Video Stream Understanding</span><br>with Dynamic KV-Cache Memory</h1>
+    <h1>Going Down Memory Lane:<br>Scaling Tokens for Video Stream Understanding<br>with Dynamic KV-Cache Memory</h1>
     <div class="authors">
-      <a href="https://vatsalag99.github.io/">Vatsal Agarwal</a><sup>*1</sup>
-      <a href="https://www.cs.umd.edu/~sakshams/">Saksham Suri</a><sup>1</sup>
-      <a href="https://mgwillia.github.io/">Matthew Gwilliam</a><sup>2</sup>
-      <a href="https://www.cs.umd.edu/~pulkit/">Pulkit Kumar</a><sup>1</sup>
-      <a href="https://www.cs.umd.edu/~abhinav/">Abhinav Shrivastava</a><sup>1</sup>
+      <span class="au"><a href="https://vatsalag99.github.io/">Vatsal Agarwal</a><sup>*1</sup>,</span>
+      <span class="au"><a href="https://www.cs.umd.edu/~sakshams/">Saksham Suri</a><sup>1</sup>,</span>
+      <span class="au"><a href="https://mgwillia.github.io/">Matthew Gwilliam</a><sup>2</sup>,</span>
+      <span class="au"><a href="https://www.cs.umd.edu/~pulkit/">Pulkit Kumar</a><sup>1</sup>,</span>
+      <span class="au"><a href="https://www.cs.umd.edu/~abhinav/">Abhinav Shrivastava</a><sup>1</sup></span>
     </div>
-    <div class="affil"><sup>1</sup>University of Maryland &nbsp;&middot;&nbsp; <sup>2</sup>TikTok &nbsp;&middot;&nbsp; <sup>*</sup>Internship at TikTok</div>
+    <div class="affil"><sup>1</sup>University of Maryland &nbsp;&nbsp; <sup>2</sup>TikTok &nbsp;&nbsp; <sup>*</sup>Internship at TikTok</div>
+    <div class="venue">NeurIPS 2026</div>
     <div class="btns">
       <a class="btn" href="../data/memstream_neurips_camera.pdf" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i>Paper</a>
       <a class="btn" href="https://arxiv.org/abs/2602.18434" target="_blank" rel="noopener"><i class="ai ai-arxiv"></i>arXiv</a>
       <a class="btn" href="https://github.com/vatsalag99/MemStream" target="_blank" rel="noopener"><i class="fab fa-github"></i>Code</a>
-      <a class="btn ghost" href="#bibtex"><i class="fas fa-quote-right"></i>Cite</a>
+      <a class="btn ghost" href="#bibtex"><i class="fas fa-quote-right"></i>BibTeX</a>
     </div>
-    <p class="tldr"><b>TL;DR.</b> Giving a streaming Video-LLM more tokens per frame should help, but with a KV-cache memory it <i>hurts</i>. MemStream fixes the two reasons why, with sparse sliding-window attention and a retrieval ensemble. It is training-free and plug-and-play.</p>
+    <p class="tldr"><b>TL;DR:</b> Scaling per-frame visual tokens in streaming Video-LLMs degrades KV-cache retrieval due to token redundancy. We combine training-free sparse sliding-window attention with an internal&ndash;external retrieval ensemble to scale accurately to higher token budgets.</p>
     <div class="teaser rv">
       <img src="./static/images/teaser_v2.png" alt="MemStream overview: (a) video encoding with Adaptive Key Selection into a KV-cache memory; (b) KV-cache retrieval with an ensemble of internal and external rankings">
-      <p class="cap">(a) Frames stream in and are encoded with sparse sliding-window attention (AKS); their keys and values are stored in a KV-cache memory. (b) At question time, internal and external rankings are fused to retrieve the relevant memory for the Video-LLM.</p>
+      <p class="cap">(a) Incoming frames are encoded with sparse sliding-window attention (AKS) and stored in a KV-cache memory. (b) At query time, internal KV similarity and external retrieval rankings are fused via Reciprocal Rank Fusion to retrieve relevant frames for the Video-LLM.</p>
     </div>
   </div>
 </header>
 
 <!-- ============ ABSTRACT ============ -->
 <section class="part" id="abstract" data-toc="Abstract">
-  <div class="wrap rv">
-    <h2>Abstract</h2>
-    <p style="max-width:820px">
+  <div class="wrap rv" style="max-width:840px">
+    <h2 style="text-align:center">Abstract</h2>
+    <p style="text-align:justify;hyphens:auto">
       Online video understanding requires models to robustly encode, store, and retrieve information from a continuous stream to support accurate question answering.
       Existing approaches rely on key&ndash;value caching to accumulate frame-level representations over time, but allocate only a limited token budget per frame, causing loss of fine-grained visual detail.
       We find that naively scaling this budget harms retrieval quality and question-answering performance, as denser token streams introduce redundancy that degrades query&ndash;frame similarity.
@@ -330,53 +289,46 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
 </section>
 
 <!-- ============ PART 1: SETTING ============ -->
-<section class="part" id="setting" data-toc="1 &middot; The setting">
+<section class="part" id="setting" data-toc="Background">
   <div class="wrap">
     <div class="rv">
       <h2>Streaming Video QA with KV-Cache Memory</h2>
-      <p class="lede">To handle videos longer than the model's context length, streaming video QA processes the video as a stream: frames are encoded as they arrive and stored incrementally in memory, ready for any question asked later.</p>
+      <p class="lede">To process videos that exceed a model's context window, streaming Video-LLMs encode frames incrementally as they arrive and store their key&ndash;value states in an external cache that can be queried at any time.</p>
     </div>
 
     <div class="block rv" id="kv-memory">
       <div class="card kvd">
         <div class="ctrls">
           <div class="seg" role="group" aria-label="Step" id="kvSeg">
-            <button data-s="enc" aria-pressed="true">1 &middot; Encode</button>
-            <button data-s="ret" aria-pressed="false">2 &middot; Retrieve</button>
+            <button data-s="enc" aria-pressed="true">1. Encode</button>
+            <button data-s="ret" aria-pressed="false">2. Retrieve</button>
           </div>
           <button class="btn ghost" id="kvReplay" style="padding:5px 12px"><i class="fas fa-rotate-right"></i>Replay</button>
         </div>
         <svg id="kvSvg" viewBox="0 10 920 330" role="img" aria-label="Animated diagram of KV-cache memory: frames are encoded with sliding-window attention into a KV-cache, then a question retrieves the top-k frames"></svg>
-        <div style="margin-top:4px">
-          <p class="kvstep" data-s="enc"><b>1 &middot; Encode.</b> Each incoming frame attends only to a <b>sliding window</b> of recent frames. Its keys and values are then written to a <b>KV-cache</b> that grows with the video, so the past is never re-encoded.</p>
-          <p class="kvstep" data-s="ret"><b>2 &middot; Retrieve.</b> When a question arrives, each layer scores every stored frame against it, then retrieves the <b>top-k</b> frames and uses them as context for question-answering.</p>
+        <div>
+          <p class="kvstep" data-s="enc"><b>1. Encode:</b> Each incoming frame attends over a local <b>sliding window</b> of recent frames, and its resulting keys and values are appended to the <b>KV-cache</b> without re-encoding earlier frames.</p>
+          <p class="kvstep" data-s="ret"><b>2. Retrieve:</b> Given a question, each transformer layer scores stored frame keys against the query, retrieves the <b>top-k</b> frames from the cache, and conditions generation on those retrieved states.</p>
         </div>
       </div>
-      <div class="kv-foot">
-        <p>If these cache representations are not discriminative or fail to capture fine-grained visual information,<br>the model may fail to retrieve the right visual evidence or produce incorrect answers.</p>
-        <p class="kv-foot-q">One representation to encode, retrieve, and answer: is it good enough?</p>
-      </div>
+      <p class="cap" style="max-width:820px">Because the same cached key&ndash;value states are used for both frame retrieval and answer generation, retrieval accuracy depends directly on keeping stored frame representations discriminative and visually detailed.</p>
     </div>
 
   </div>
 </section>
 
 <!-- ============ PART 2: WHAT BREAKS ============ -->
-<section class="part" id="breaks" data-toc="2 &middot; What breaks">
+<section class="part" id="breaks" data-toc="Scaling tokens">
   <div class="wrap">
     <div class="rv">
-      <h2>More Tokens per Frame Degrades Performance</h2>
+      <h2>Scaling Per-Frame Tokens Degrades Retrieval</h2>
     </div>
 
     <div class="block grid2 wide-r rv">
       <div>
-        <h3 id="tradeoff" data-toc="The token trade-off">Long videos force a trade-off</h3>
-        <p>Even with memory, long videos force a trade-off to fit the compute budget:</p>
-        <ul class="pts">
-          <li><b>Subsample frames</b>, and short events fall between samples.</li>
-          <li><b>Subsample tokens per frame</b>, and small details disappear: on-screen text, object attributes, subtle motion.</li>
-        </ul>
-        <p>Most streaming systems keep the per-frame token budget low. We take a closer look at the KV-cache memory itself: <b>do its representations stay robust</b> as the <span class="term-wrap"><button type="button" class="term" aria-expanded="false" aria-controls="tbPop">token budget</button><span class="pop" id="tbPop" role="tooltip" hidden><b>Token budget</b> = visual tokens per frame. The Qwen series of models use dynamic resolution, so the number of tokens per frame is set by the input resolution; our high-budget setting lands at roughly 200&ndash;256 tokens per frame.</span></span> grows?</p>
+        <h3 id="tradeoff" data-toc="Per-frame token budget">Per-Frame Token Resolution</h3>
+        <p>Long-video systems face a compute trade-off between temporal sampling rate and per-frame spatial resolution. Aggressive frame subsampling misses brief events, whereas allocating too few visual tokens per frame discards fine-grained details such as on-screen text, small objects, and subtle motion.</p>
+        <p>Existing streaming KV-cache methods typically operate at low per-frame budgets (e.g., 64 tokens per frame). We examine what happens when we scale up the visual <span class="term-wrap"><button type="button" class="term" aria-expanded="false" aria-controls="tbPop">token budget</button><span class="pop" id="tbPop" role="tooltip" hidden><b>Token budget</b> refers to the number of visual tokens per frame. Qwen2.5-VL uses dynamic resolution, where input resolution determines token count; our standard high-budget setting uses roughly 200&ndash;256 tokens per frame.</span></span> per frame.</p>
       </div>
       <div class="card pix">
         <div class="ctrls">
@@ -392,19 +344,19 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
           <figure><img src="./static/images/v2/pizza_frame.jpg" alt="The original video frame: a pizza shop with the overlay text joe's pizza: 7.5/10"><figcaption>Original frame</figcaption></figure>
           <figure><canvas id="pixCanvas" width="640" height="366" aria-label="The same frame shown at the selected token budget"></canvas><figcaption id="pixCapN">64 tokens</figcaption></figure>
         </div>
-        <p class="cap">Each square stands in for one visual token, averaging the pixels it covers. At 64 tokens the review score on the sign is unreadable; at 256 it starts to come through.</p>
+        <p class="cap">Illustration of spatial patch granularity at varying token budgets. At 64 tokens per frame, the overlaid review score on the sign is illegible; at 256 tokens it becomes readable.</p>
       </div>
     </div>
 
 
     <div class="block grid2 rv">
       <div>
-        <h3 id="twist" data-toc="The plot twist">The plot twist</h3>
-        <p>We adapted ReKV to Qwen2.5-VL-7B and raised the per-frame budget. Plain uniform frame sampling improved as expected. The KV-cache memory did not.</p>
+        <h3 id="twist" data-toc="Uniform vs. KV-cache">KV-Cache Accuracy Stalls at Higher Budgets</h3>
+        <p>We adapt <a href="https://arxiv.org/abs/2503.00540" target="_blank" rel="noopener">ReKV</a> to Qwen2.5-VL-7B and evaluate QA accuracy as the per-frame token budget increases from 64 to 256:</p>
         <ul class="pts">
-          <li><b>Uniform sampling</b> gets better with more tokens: 37.3 &rarr; 41.5 on LVBench.</li>
-          <li><b>ReKV</b> stays flat over the same budgets: 37.1 &rarr; 38.0. At 256 tokens it trails uniform sampling by 3.6 points.</li>
-          <li>Retrieval itself degrades: CG-Bench provides annotated clue frames, and recall of those frames drops as tokens per frame increase.</li>
+          <li><b>Uniform frame sampling</b> improves steadily with higher resolution (37.3% &rarr; 41.5% on LVBench).</li>
+          <li><b>ReKV</b> remains nearly flat across the same budgets (37.1% &rarr; 38.0%), falling 3.6 points behind uniform sampling at 256 tokens per frame.</li>
+          <li>Evaluating against ground-truth clue intervals on <a href="https://arxiv.org/abs/2412.12075" target="_blank" rel="noopener">CG-Bench</a> shows that retrieval recall itself drops as tokens per frame increase.</li>
         </ul>
       </div>
       <div class="card">
@@ -415,33 +367,31 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
           </div>
         </div>
         <svg class="chart" id="twistChart" viewBox="0 0 520 290" role="img" aria-label="Accuracy versus tokens per frame for uniform sampling and ReKV"></svg>
-        <p class="cap">Accuracy (%) with Qwen2.5-VL-7B; ReKV samples 128 frames at 0.5 FPS.</p>
+        <p class="cap">QA accuracy (%) with Qwen2.5-VL-7B; ReKV encodes videos at 0.5 FPS and retrieves 128 frames.</p>
       </div>
     </div>
 
     <div class="block grid2 rv" style="grid-template-columns:6fr 5fr">
       <div class="card">
         <svg class="chart" id="recallTpf" viewBox="0 0 520 260" role="img" aria-label="Average layer-wise recall versus tokens per frame for five CG-Bench question categories"></svg>
-        <p class="cap">Average layer-wise recall of clue frames on CG-Bench (ReKV, Qwen2.5-VL-7B), by question category. Bold: mean across categories.</p>
+        <p class="cap">Average layer-wise clue-frame recall on CG-Bench (ReKV, Qwen2.5-VL-7B) across question categories. Bold curve indicates the mean.</p>
       </div>
       <div>
-        <h3 id="recall" data-toc="Recall drops">Retrieval recall drops as tokens grow</h3>
-        <p>CG-Bench annotates the clue frames each question depends on, so retrieval can be graded directly: did the retrieved frames include the clues?</p>
-        <p>Across every question category, recall falls steadily as tokens per frame increase, from about <b>23%</b> at 64 tokens to about <b>15%</b> at 512 on average. Giving the memory more detail makes it <i>harder</i> to search.</p>
+        <h3 id="recall" data-toc="Recall vs. token budget">Layer-wise Recall Drops Across Categories</h3>
+        <p>CG-Bench provides ground-truth temporal intervals for the clue frames needed to answer each question, allowing us to directly evaluate KV-cache retrieval.</p>
+        <p>Across all five question categories, increasing the per-frame token budget steadily reduces average layer-wise recall, dropping from roughly <b>23%</b> at 64 tokens per frame to <b>15%</b> at 512 tokens.</p>
       </div>
     </div>
 
     <div class="block rv">
-      <h3 id="symptom" data-toc="Temporal bias">Temporal bias: retrieval drifts toward the end of the video</h3>
-      <div>
-        <div style="max-width:820px">
-          <p>For a CG-Bench question, we plot how strongly the question matches each stored frame. The green band marks the frames that actually contain the answer. Switch between six questions below.</p>
-          <ul class="pts">
-            <li>At <b>64 tokens</b>, the score rises around the clue: retrieval can find it.</li>
-            <li>At <b>256 tokens</b>, the score creeps upward across the whole video and peaks near the end. Top-k retrieval then favors late frames no matter what was asked.</li>
-            <li>The self-similarity of stored frames explains why: at 256 tokens, frames become far more alike, so the memory loses the contrast retrieval depends on.</li>
-          </ul>
-        </div>
+      <h3 id="symptom" data-toc="Temporal bias">Query&ndash;Frame Similarity and Temporal Bias</h3>
+      <div style="max-width:820px">
+        <p>Plotting query&ndash;frame similarity across the video shows why recall degrades (green bands mark ground-truth clue frames across six CG-Bench examples below):</p>
+        <ul class="pts">
+          <li>At <b>64 tokens per frame</b>, similarity peaks around the relevant clue segment.</li>
+          <li>At <b>256 tokens per frame</b>, similarity drifts upward over time and concentrates near the end of the video, causing top-k retrieval to favor late frames regardless of the query.</li>
+          <li>As shown in the key self-similarity heatmaps on the right, cached frame representations become much more correlated at 256 tokens, reducing contrast across frames.</li>
+        </ul>
       </div>
       <div class="card simcard">
         <div class="ctrls">
@@ -457,7 +407,7 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
         <div class="simgrid">
           <div>
             <svg class="chart" id="simChart" viewBox="0 0 520 390" role="img" aria-label="Normalized query-frame similarity across 241 frames at 64 and 256 tokens per frame"></svg>
-            <p class="cap">Query&ndash;frame similarity at one layer, each curve min&ndash;max normalized: <i id="simQ"></i> Green band: frames annotated as containing the answer. Each question opens at the layer where the 64-token curve best finds the clue; drag the slider to see the others.</p>
+            <p class="cap">Min&ndash;max normalized query&ndash;frame similarity at a single layer for <i id="simQ"></i> Green band: ground-truth clue frames. Each example opens at the layer with highest 64-token recall; use the slider to inspect other layers.</p>
           </div>
           <div class="heatrow">
             <div class="casebox" id="simInfo"></div>
@@ -466,7 +416,7 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
               <figure><img id="heat64" src="./static/images/v2/selfsim/BV1cF411o72x_q0/L20_64.png" alt="Self-similarity of stored frame keys at 64 tokens per frame"><figcaption>64 tokens</figcaption></figure>
               <figure><img id="heat256" src="./static/images/v2/selfsim/BV1cF411o72x_q0/L20_256.png" alt="Self-similarity of stored frame keys at 256 tokens per frame"><figcaption>256 tokens</figcaption></figure>
             </div>
-            <p class="cap">Frame-to-frame self-similarity of stored keys (same layer, shared color scale). Brighter off-diagonal = frames look alike.</p>
+            <p class="cap">Pairwise cosine similarity of cached frame keys at the selected layer (shared color scale).</p>
             </div>
           </div>
         </div>
@@ -476,136 +426,124 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
     <div class="block grid2 rv" style="grid-template-columns:6fr 5fr">
       <div class="card">
         <img src="./static/images/v2/attention_entropy_nt.png" alt="Distribution of normalized sliding-window attention entropy at 64 and 256 tokens per frame">
-        <p class="cap">Normalized entropy of sliding-window attention over 677 windows, at 64 and 256 tokens per frame.</p>
+        <p class="cap">Distribution of normalized sliding-window attention entropy across 677 windows at 64 vs. 256 tokens per frame.</p>
       </div>
       <div>
-        <h3 id="rootcause" data-toc="Root cause">Root cause: attention stops being selective</h3>
-        <p>Query&ndash;frame scores are computed from the cached keys, so they are only as good as those keys. With a dense sliding window, every new frame attends to many near-identical patches from recent frames.</p>
-        <p>Measuring the entropy of sliding-window attention confirms it: at <b>256 tokens</b> attention is spread far more evenly than at 64, i.e. <b>less selective</b>. Local redundancy leaks into every frame&rsquo;s representation, and stored frames stop being distinguishable.</p>
+        <h3 id="rootcause" data-toc="Attention entropy">Higher Token Budgets Reduce Attention Selectivity</h3>
+        <p>Since query&ndash;frame matching is computed over cached keys, redundant keys directly degrade retrieval. In dense sliding-window encoding, higher spatial resolution exposes each incoming token to hundreds of nearly identical patches across adjacent frames.</p>
+        <p>Measuring normalized attention entropy within the sliding window confirms this: entropy shifts noticeably higher at <b>256 tokens</b> than at 64, indicating <b>less selective attention</b> and greater feature averaging across frames.</p>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="block grid2 wide-r rv">
+<!-- ============ PART 2B: LAYER-WISE RETRIEVAL ============ -->
+<section class="part" id="layers" data-toc="Layer-wise retrieval">
+  <div class="wrap">
+    <div class="rv">
+      <h2>Layer-wise Retrieval is Unreliable</h2>
+    </div>
+    <div class="block grid2 wide-r rv" style="margin-top:22px">
       <div>
-        <h3 id="layers" data-toc="Unreliable layers">Layer-wise Retrieval is Unreliable</h3>
-        <p>ReKV treats each layer as an independent retriever. Even at a low budget of 64 tokens, how well a layer retrieves the clue frames depends heavily on the layer, and varies widely from question to question within the same layer.</p>
-        <p>Several layers have a <b>median recall of zero</b>: most of the time they retrieve none of the relevant frames. Internal features also tend to miss fine detail, such as precise object attributes or subtle motion.</p>
+        <p>Even at 64 tokens per frame, treating each layer as an independent retriever is brittle: recall varies substantially across layers and exhibits high variance from question to question within individual layers.</p>
+        <p>Several layers have a <b>median recall of zero</b>, retrieving no relevant frames on most queries. Internal KV features alone also frequently miss fine-grained object attributes or subtle motion cues.</p>
       </div>
       <div class="card">
         <img src="./static/images/recall_variance_poster.png" alt="Box plot of layer-wise alignment scores across layers">
-        <p class="cap">Per-layer retrieval alignment on CG-Bench at 64 tokens per frame.</p>
-      </div>
-    </div>
-
-    <div class="block rv">
-      <h3 id="checkpoint" data-toc="Two problems, two fixes">Two problems, two fixes</h3>
-      <div class="card pf">
-        <div class="pf-row pf-head"><span>What breaks</span><span></span><span>How MemStream fixes it</span></div>
-        <div class="pf-row">
-          <div class="pf-p">Dense sliding-window attention makes stored frames redundant, so retrieval drifts toward late frames.</div>
-          <div class="pf-ar" aria-hidden="true">&rarr;</div>
-          <div class="pf-f"><b>Adaptive Key Selection</b><span>Each frame attends only to the patches that changed.</span></div>
-        </div>
-        <div class="pf-row">
-          <div class="pf-p">Layer-wise internal retrieval is unreliable and misses fine-grained detail.</div>
-          <div class="pf-ar" aria-hidden="true">&rarr;</div>
-          <div class="pf-f"><b>Retrieval Ensemble</b><span>Fuse internal rankings with an external retriever.</span></div>
-        </div>
+        <p class="cap">Distribution of per-layer retrieval recall on CG-Bench at 64 tokens per frame.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============ PART 3: FIXES ============ -->
-<section class="part" id="fixes" data-toc="3 &middot; Two fixes">
+<section class="part" id="fixes" data-toc="Method">
   <div class="wrap">
     <div class="rv">
-      <h2>MemStream: encode sparsely, retrieve together</h2>
-      <p class="lede">Both fixes are training-free and plug into an existing Video-LLM. AKS changes how the memory is written; the retrieval ensemble changes how it is read.</p>
+      <h2>Method</h2>
+      <p class="lede">MemStream is a training-free framework for streaming video encoding and retrieval. During encoding, we sparsify sliding-window attention to reduce temporal redundancy; during retrieval, we fuse internal KV rankings with an external vision&ndash;language retriever.</p>
       <div class="card" style="margin-top:22px"><img src="./static/images/method_v2.png" alt="Method: (a) Adaptive Key Selection inside the Video-LLM; (b) Retrieval Ensemble fusing internal and external rankings"></div>
     </div>
 
     <div class="block grid2 rv">
       <div>
-        <h3 id="aks" data-toc="Sparse sliding-window attention">Fix 1 &middot; Sparsify sliding-window attention</h3>
-        <p>We sparsify the sliding window to reduce redundancy. Specifically, we propose <b>Adaptive Key Selection (AKS)</b>, which keeps only the keys that changed most from the previous frame. In ablations, we find that even simpler sparsification strategies also improve over dense attention.</p>
+        <h3 id="aks" data-toc="Sparse sliding-window attention">Sparsifying Sliding-Window Attention</h3>
+        <p>To prevent redundant spatial tokens from dominating sliding-window attention, we sparsify the keys attended to across adjacent frames. Specifically, we introduce <b>Adaptive Key Selection (AKS)</b>, which retains the spatial tokens that change most from the preceding frame (in ablations, we observe that simpler sparsification strategies also improve over dense attention):</p>
         <ol class="steps">
-          <li>For each frame in the window, compare every patch key with the key at the <b>same position</b> in the previous frame (cosine similarity, before positional embeddings).</li>
-          <li>Keep the <b>k least similar</b> patches: the ones that changed the most.</li>
-          <li>New frames attend only to those keys instead of the full window.</li>
+          <li>For each frame in the window, compute patch-wise cosine similarity between every key and the key at the <b>same spatial position</b> in the previous frame (before rotary positional embeddings).</li>
+          <li>Select the <b>top-k least similar</b> (most distinctive) patch keys per frame.</li>
+          <li>Restrict sliding-window attention for subsequent frames to these retained keys.</li>
         </ol>
-        <p>Selection only affects <i>attention during encoding</i>. Every frame's full keys and values are still written to the cache and remain available for retrieval.</p>
+        <p>Sparsification applies only to <i>attention during encoding</i>; full keys and values for every frame are still written to the KV-cache for retrieval and QA.</p>
       </div>
       <div class="card aks kvd">
         <div class="ctrls">
           <div class="seg" role="group" aria-label="Step" id="aksSeg">
-            <button data-s="1" aria-pressed="true">1 &middot; Compare</button>
-            <button data-s="2" aria-pressed="false">2 &middot; Score</button>
-            <button data-s="3" aria-pressed="false">3 &middot; Keep</button>
-            <button data-s="4" aria-pressed="false">4 &middot; Attend</button>
+            <button data-s="1" aria-pressed="true">1. Compare</button>
+            <button data-s="2" aria-pressed="false">2. Score</button>
+            <button data-s="3" aria-pressed="false">3. Keep</button>
+            <button data-s="4" aria-pressed="false">4. Attend</button>
           </div>
           <button class="btn ghost" id="aksReplay" style="padding:5px 12px"><i class="fas fa-rotate-right"></i>Replay</button>
         </div>
         <svg id="aksSvg" viewBox="0 0 560 472" role="img" aria-label="Animated schematic of Adaptive Key Selection: keys of the new frame are compared with the previous frame, the least similar ones are kept, and the next frame attends only to the kept keys"></svg>
-        <div style="margin-top:4px">
-          <p class="kvstep" data-s="1"><b>1 &middot; Compare.</b> Each patch key of the new frame <i>K</i><sub>t</sub> is paired with the key at the <b>same position</b> in the previous frame <i>K</i><sub>t&minus;1</sub>.</p>
-          <p class="kvstep" data-s="2"><b>2 &middot; Score.</b> Cosine similarity per position. The static background scores close to 1 (redundant); where something moved, similarity drops.</p>
-          <p class="kvstep" data-s="3"><b>3 &middot; Keep.</b> AKS keeps the <b>k least similar</b> keys, the ones that changed, and drops the rest from the attention window.</p>
-          <p class="kvstep" data-s="4"><b>4 &middot; Attend.</b> The next frame attends only to the retained keys of the window: <b>12 keys instead of 48</b> here. All keys and values are still written to the KV-cache for retrieval.</p>
+        <div>
+          <p class="kvstep" data-s="1"><b>1. Compare:</b> Each patch key in frame <i>K</i><sub>t</sub> is compared against the key at the <b>same spatial location</b> in <i>K</i><sub>t&minus;1</sub>.</p>
+          <p class="kvstep" data-s="2"><b>2. Score:</b> Static background patches have cosine similarity near 1, whereas regions with motion or appearance change have lower similarity.</p>
+          <p class="kvstep" data-s="3"><b>3. Keep:</b> AKS retains the <b>k least similar</b> keys per frame and drops redundant background keys from the active attention window.</p>
+          <p class="kvstep" data-s="4"><b>4. Attend:</b> Incoming frame <i>t</i>+1 attends only to the retained keys across the window (<b>12 of 48 keys</b> in this toy example), while full K/V states are still cached.</p>
         </div>
-        <p class="cap">Schematic with 4&times;4 patches per frame and k&nbsp;=&nbsp;4 for clarity. On Qwen2.5-VL-7B a frame has about 256 patch keys and AKS keeps about 16 (&sim;16&times; compression).</p>
+        <p class="cap">Toy 4&times;4 grid with k&nbsp;=&nbsp;4. With Qwen2.5-VL-7B (~256 tokens/frame), AKS retains ~16 keys per frame (~16&times; window compression).</p>
       </div>
     </div>
 
     <div class="block rv" style="max-width:820px">
       <div>
-        <h3 id="ensemble" data-toc="Retrieval Ensemble">Fix 2 &middot; Retrieval Ensemble</h3>
-        <p>Internal KV features carry long-range context but can miss fine visual detail; an external vision&ndash;language encoder (PE-Core) captures frame-level semantics but has no temporal context. They fail differently, so we combine them.</p>
+        <h3 id="ensemble" data-toc="Retrieval ensemble">Retrieval Ensemble</h3>
+        <p>Internal KV features capture multi-frame context from the LLM but can miss fine-grained visual attributes, whereas standalone vision&ndash;language encoders (PE-Core) provide strong frame-level alignment without temporal context. We combine each layer's internal ranking with external retrieval scores using Reciprocal Rank Fusion (RRF):</p>
         <div class="formula">RRF(f) = &sum;<sub>r &isin; rankings</sub> 1 / (k + r(f))</div>
         <ul class="pts">
-          <li>Raw scores from the two models live on different scales; <b>ranks</b> do not.</li>
-          <li>A frame both retrievers rank highly rises to the top, and one retriever's outlier cannot dominate.</li>
-          <li>Fusion is done per layer, so the external ranking steadies the layers that would otherwise miss.</li>
+          <li>Combining <b>ranks</b> rather than raw cosine scores avoids scale mismatches between internal LLM keys and external embeddings.</li>
+          <li>Fusion is applied independently at each layer, allowing strong external matches to compensate when individual layers fail to localize the target segment.</li>
         </ul>
       </div>
     </div>
 
     <div class="block rv">
-      <h3 id="rrf-real">One question, three rankings</h3>
-      <p style="max-width:820px">&ldquo;How many cucumbers did the protagonist in the video pick the second time?&rdquo; Each tick is one of the 64 frames a retriever selects out of 241; the green band marks the 11 frames that show the answer. At early layers the internal ranking misses the clue entirely, while the fused ranking recovers it.</p>
+      <h3 id="rrf-real">Internal, External, and Fused Rankings</h3>
+      <p style="max-width:820px">Each tick below marks one of the 64 retrieved frames (out of 241 total) on a CG-Bench example, and the green band indicates the 11 ground-truth clue frames. In early layers where internal KV retrieval misses the segment, RRF recovers the clue frames.</p>
       <div class="card strip">
         <div class="ctrls" style="margin-top:0">
           <span>Layer</span>
           <div class="seg" role="group" aria-label="Layer" id="rrfSeg"></div>
         </div>
-        <svg id="rrfSvg" viewBox="0 0 760 196" role="img" aria-label="Frames retrieved by the internal, external and fused rankings for one question"></svg>
+        <svg id="rrfSvg" viewBox="0 0 760 224" role="img" aria-label="Frames retrieved by the internal, external and fused rankings for one question"></svg>
         <div class="thumbs">
-          <div class="bad"><h4>Internal ranking&rsquo;s top frames at layer <span id="rrfBadL">4</span></h4><div class="row" id="rrfBad"></div></div>
-          <div class="good"><h4>Clue frames (recovered by the fused ranking)</h4><div class="row" id="rrfGood"></div></div>
+          <div class="good"><h4>Ground-truth clue frames (recovered after fusion)</h4><div class="row" id="rrfGood"></div></div>
         </div>
-        <p class="cap">Qwen2.5-VL-7B with AKS on CG-Bench; external retriever PE-Core; RRF with k&nbsp;=&nbsp;60. Ticks are the frames each run actually retrieved. One frame covers 4&nbsp;s of video.</p>
+        <p class="cap">Qwen2.5-VL-7B + AKS on CG-Bench with PE-Core external retrieval and RRF (k&nbsp;=&nbsp;60; 4&nbsp;s per frame).</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============ PART 4: RESULTS ============ -->
-<section class="part" id="results" data-toc="4 &middot; Results">
+<section class="part" id="results" data-toc="Results">
   <div class="wrap">
     <div class="rv">
-      <h2>MemStream enables consistent QA gains across model families</h2>
-      <p class="lede">MemStream improves over ReKV across Video-LLMs and benchmarks, retrieves the right frames far more often, and keeps its advantage as the token budget grows.</p>
+      <h2>Quantitative Results</h2>
+      <p class="lede">MemStream consistently outperforms ReKV across multiple Video-LLM backbones and long-video benchmarks, substantially improving both clue-frame recall and token-budget scaling.</p>
     </div>
     <div class="block card rv">
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected="true" data-tab="t-main">Main results</button>
-        <button role="tab" aria-selected="false" data-tab="t-recall">Retrieval recall</button>
+        <button role="tab" aria-selected="false" data-tab="t-recall">Layer-wise recall</button>
         <button role="tab" aria-selected="false" data-tab="t-scale">Token scaling</button>
-        <button role="tab" aria-selected="false" data-tab="t-abl">Ablation</button>
+        <button role="tab" aria-selected="false" data-tab="t-abl">Ablations</button>
       </div>
       <div class="tabpane" id="t-main" role="tabpanel">
-        <img class="plot" src="./static/images/main_results_web.png" alt="MemStream vs ReKV on CG-Bench and LVBench across three Video-LLMs">
-        <p>MemStream beats ReKV on every backbone tested (LLaVA-OV-7B, InternVL3-8B, Qwen2.5-VL-7B) on both CG-Bench and LVBench, with gains of up to <b>+8.0</b> and <b>+8.5</b> points with Qwen2.5-VL-7B. It also improves VideoMME (Long) by +2.4.</p>
+        <img class="plot" style="max-width:780px" src="./static/images/main_results_bars_qwen3_poster.png" alt="MemStream vs ReKV on CG-Bench and LVBench across four Video-LLMs including Qwen3-VL-8B">
+        <p>MemStream improves over ReKV across all four Video-LLMs (LLaVA-OV-7B, InternVL3-8B, Qwen2.5-VL-7B, and Qwen3-VL-8B) on both CG-Bench and LVBench, with gains of <b>+8.0%</b> / <b>+8.5%</b> on Qwen2.5-VL-7B and <b>+1.9%</b> / <b>+4.2%</b> on Qwen3-VL-8B (reaching <b>54.8%</b> on CG-Bench and <b>55.7%</b> on LVBench).</p>
       </div>
       <div class="tabpane" id="t-recall" role="tabpanel" hidden>
         <div class="ctrls">
@@ -614,26 +552,26 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
           <label><input type="checkbox" data-s="2" checked> AKS + Retrieval Ensemble</label>
         </div>
         <div class="chartbox"><canvas id="recallChart" aria-label="Mean recall per layer"></canvas></div>
-        <p>Averaged over the 28 layers, recall of the annotated clue frames rises from <b>0.16</b> with dense sliding-window attention to <b>0.29</b> with AKS and <b>0.52</b> with the full method. AKS helps most in the later layers; the ensemble lifts and flattens every layer. Green labels show the gain over dense attention at key layers (above the blue line: full method; below the orange line: AKS alone); hover for every layer.</p>
+        <p>Mean clue-frame recall across all 28 layers increases from <b>0.16</b> (full sliding-window attention) to <b>0.29</b> with AKS and <b>0.52</b> with AKS + Retrieval Ensemble. Hover over any layer to inspect exact values.</p>
       </div>
       <div class="tabpane" id="t-scale" role="tabpanel" hidden>
         <img class="plot" src="./static/images/token_scaling_web.png" alt="Accuracy as tokens per frame increase from 256 to 768">
-        <p>From 256 to 768 tokens per frame, AKS stays above dense encoding at every budget on both benchmarks. Keeping the number of retained keys roughly constant (&sim;25&times; at higher budgets, dashed) holds accuracy steady as the budget triples.</p>
+        <p>Scaling from 256 to 768 tokens per frame, AKS outperforms dense sliding-window encoding at every budget on both CG-Bench and LVBench. Keeping the number of retained keys roughly fixed (&sim;25&times; compression at higher budgets, dashed) maintains accuracy up to 3&times; higher token budgets.</p>
       </div>
       <div class="tabpane" id="t-abl" role="tabpanel" hidden>
         <img class="plot" src="./static/images/component_breakdown_web.png" alt="Breakdown of gains on Qwen2.5-VL-7B">
-        <p>Component breakdown on Qwen2.5-VL-7B. AKS and external retrieval each help on their own; AKS alone adds +5.5 on CG-Bench and +4.1 on LVBench. Combining AKS with the retrieval ensemble is best on CG-Bench and LVBench (+8.0, +8.5), while AKS with internal retrieval is best on VideoMME.</p>
+        <p>Component ablation on Qwen2.5-VL-7B (Int. = internal KV retrieval, Ext. = external retrieval, Ens. = RRF ensemble). Replacing dense attention with AKS alone adds <b>+5.5%</b> on CG-Bench and <b>+4.1%</b> on LVBench; combining AKS with the RRF ensemble yields the strongest overall performance on CG-Bench and LVBench, while AKS with internal retrieval performs best on VideoMME.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============ EXAMPLES ============ -->
-<section class="part" id="examples" data-toc="Examples">
+<section class="part" id="examples" data-toc="Qualitative">
   <div class="wrap">
     <div class="rv">
-      <h2>Where each method looks</h2>
-      <p class="lede">Retrievals on CG-Bench. ReKV (red) tends to pull from late in the video; MemStream (blue) finds the relevant segment wherever it is.</p>
+      <h2>Qualitative Results</h2>
+      <p class="lede">Representative retrievals on CG-Bench. ReKV (red) tends to retrieve frames from late in the video, whereas MemStream (blue) identifies relevant segments earlier or in the middle of the stream.</p>
     </div>
     <div class="block stepper rv" id="qual">
       <div class="stage card" style="padding:14px">
@@ -646,7 +584,7 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
         <div class="dots" id="qDots"></div>
         <button id="qNext" aria-label="Next example">&rarr;</button>
       </div>
-      <p class="cap" style="text-align:center">Timeline: the 64 frames each method retrieves most often across the 28 layers, over the whole video; green band = annotated clue frames. Use the arrows or your &larr; &rarr; keys.</p>
+      <p class="cap" style="text-align:center">Each timeline shows the 64 most frequently retrieved frames across all 28 layers over the full video; shaded green bands mark ground-truth clue frames.</p>
     </div>
   </div>
 </section>
@@ -655,9 +593,9 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
 <section class="part" id="bibtex" data-toc="BibTeX">
   <div class="wrap rv">
     <h2>BibTeX</h2>
-    <div class="bibwrap" style="margin-top:16px">
+    <div class="bibwrap" style="margin-top:14px">
 <pre class="bib" id="bibText">@inproceedings{agarwal2026going,
-  title={Going down memory lane: Scaling tokens for video stream understanding with dynamic kv-cache memory},
+  title={Going Down Memory Lane: Scaling Tokens for Video Stream Understanding with Dynamic KV-Cache Memory},
   author={Agarwal, Vatsal and Suri, Saksham and Gwilliam, Matthew and Kumar, Pulkit and Shrivastava, Abhinav},
   booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
   year={2026}
@@ -668,7 +606,7 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
 </section>
 
 <footer>
-  <div class="wrap">Page layout inspired by the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page.</div>
+  <div class="wrap">Website template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.</div>
 </footer>
 
 <script>
@@ -1124,7 +1062,10 @@ function drawRRF(layer) {
     ['External', 'PE-Core', RRF.external_topk, '#2a9d8f'],
     ['Fused (MemStream)', 'RRF of the two', RRF.fused_topk_stored[layer], css('--ms-deep')],
   ];
-  const T = 10, RH = 46;
+  const qt = el('text', { x: 0, y: 17, style: 'font-size:13.5px;fill:' + css('--ink') }, rsv);
+  el('tspan', { style: 'font-weight:600' }, qt).textContent = 'Question: ';
+  el('tspan', {}, qt).textContent = '\u201c' + RRF.question + '\u201d';
+  const T = 40, RH = 46;
   el('rect', { x: X(ca) - 2, y: T - 4, width: X(cb) - X(ca) + 4, height: rows.length * RH + 2, fill: css('--clue-wash') }, rsv);
   rows.forEach(([name, sub, idx, c], k) => {
     const y = T + k * RH;
@@ -1146,12 +1087,8 @@ fetch('./static/data/v2/rrf_example.json').then(r => r.json()).then(d => {
   const g = document.getElementById('rrfSeg');
   Object.keys(d.internal_topk).forEach(l => { const b = document.createElement('button'); b.textContent = l; b.dataset.l = l; b.setAttribute('aria-pressed', +l === d.showcase_layer); g.appendChild(b); });
   const th = (box, ids) => { box.innerHTML = ''; ids.forEach(i => { const f = document.createElement('figure'); f.innerHTML = `<img loading="lazy" src="./static/images/v2/rrf/frame_${i}.jpg" alt="Frame ${i}"><figcaption>frame ${i}</figcaption>`; box.appendChild(f); }); };
-  // the internal ranking's 4 highest-scoring frames follow the layer picker
-  const top4 = d.internal_top4 || {};
-  const setLayer = l => { drawRRF(l); if (top4[l]) { th(document.getElementById('rrfBad'), top4[l]); document.getElementById('rrfBadL').textContent = l; } };
-  th(document.getElementById('rrfBad'), top4[String(d.showcase_layer)] || [240, 189, 239, 191]);
-  segGroup('rrfSeg', ds => setLayer(ds.l));
-  setLayer(String(d.showcase_layer));
+  segGroup('rrfSeg', ds => drawRRF(ds.l));
+  drawRRF(String(d.showcase_layer));
   th(document.getElementById('rrfGood'), [129, 132, 135, 137]);
 });
 
