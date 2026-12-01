@@ -463,8 +463,8 @@ footer{margin-top:80px;padding:30px 0 50px;border-top:1px solid var(--line);colo
             <div class="casebox" id="simInfo"></div>
             <div id="heatWrap" style="margin-top:14px">
             <div class="heatpair">
-              <figure><img id="heat64" src="./static/images/v2/selfsim/L20_64.png" alt="Self-similarity of stored frame keys at 64 tokens per frame"><figcaption>64 tokens</figcaption></figure>
-              <figure><img id="heat256" src="./static/images/v2/selfsim/L20_256.png" alt="Self-similarity of stored frame keys at 256 tokens per frame"><figcaption>256 tokens</figcaption></figure>
+              <figure><img id="heat64" src="./static/images/v2/selfsim/BV1cF411o72x_q0/L20_64.png" alt="Self-similarity of stored frame keys at 64 tokens per frame"><figcaption>64 tokens</figcaption></figure>
+              <figure><img id="heat256" src="./static/images/v2/selfsim/BV1cF411o72x_q0/L20_256.png" alt="Self-similarity of stored frame keys at 256 tokens per frame"><figcaption>256 tokens</figcaption></figure>
             </div>
             <p class="cap">Frame-to-frame self-similarity of stored keys (same layer, shared color scale). Brighter off-diagonal = frames look alike.</p>
             </div>
@@ -782,7 +782,6 @@ document.querySelectorAll('.term').forEach(b => {
     el('rect', { x, y: FY, width: FW, height: FH, fill: 'none', stroke: '#333', 'stroke-width': 1 }, g);
     return g;
   });
-  const cur = fade(el('rect', { x: 0, y: FY - 2, width: FW + 4, height: FH + 4, fill: 'none', stroke: C.ink, 'stroke-width': 3 }, sv));
   const clueBox = FX.slice(0, 2);
   const clueR = fade(el('rect', { x: clueBox[0] - 6, y: FY - 7, width: clueBox[1] + FW - clueBox[0] + 12, height: FH + 14, rx: 6, fill: 'none', stroke: C.green, 'stroke-width': 2.6, 'stroke-dasharray': '7 5', opacity: 0 }, sv));
 
@@ -846,11 +845,10 @@ document.querySelectorAll('.term').forEach(b => {
   function setEnc(t) {
     frames.forEach((g, i) => g.style.opacity = i <= t ? 1 : .18);
     rows.forEach((g, i) => show(g, i <= t));
-    [win, cur, kvArrow, kvLbl, swa, store].forEach(e => show(e, t >= 0));
+    [win, kvArrow, kvLbl, swa, store].forEach(e => show(e, t >= 0));
     if (t < 0) return;
     const lo = Math.max(0, t - WIN);
     win.setAttribute('x', FX[lo] - 7); win.setAttribute('width', FX[t] + FW - FX[lo] + 14);
-    cur.setAttribute('x', FX[t] - 2);
     const x = FX[t] + FW / 2;
     kvArrow.setAttribute('x1', x); kvArrow.setAttribute('x2', x); kvLbl.setAttribute('x', x + 8);
   }
@@ -870,7 +868,7 @@ document.querySelectorAll('.term').forEach(b => {
   }
   function playRet() {
     clear(); mark('ret'); setEnc(N - 1);
-    [win, cur, kvArrow, kvLbl].forEach(e => e.style.opacity = .12); swa.style.opacity = 0;
+    [win, kvArrow, kvLbl].forEach(e => e.style.opacity = .12); swa.style.opacity = 0;
     if (reduce) { setRet(4); return; }
     setRet(0);
     [[1, 200], [2, 1000], [3, 1900], [4, 2800]].forEach(([p, d]) => timers.push(setTimeout(() => setRet(p), d)));
@@ -954,10 +952,8 @@ function drawSim(animate) {
     if (animate && !reduce) { const len = ln.getTotalLength(); ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len; ln.getBoundingClientRect(); ln.style.transition = 'stroke-dashoffset 1s ease'; ln.style.strokeDashoffset = 0; }
   });
   document.getElementById('simLayerRead').textContent = layer;
-  if (SIM.id === 'BV1cF411o72x_q0') {
-    document.getElementById('heat64').src = `./static/images/v2/selfsim/L${layer}_64.png`;
-    document.getElementById('heat256').src = `./static/images/v2/selfsim/L${layer}_256.png`;
-  }
+  document.getElementById('heat64').src = `./static/images/v2/selfsim/${SIM.id}/L${layer}_64.png`;
+  document.getElementById('heat256').src = `./static/images/v2/selfsim/${SIM.id}/L${layer}_256.png`;
 }
 function setCase(k) {
   SIM = CASES[k];
@@ -965,8 +961,6 @@ function setCase(k) {
   document.getElementById('simQ').textContent = '“' + SIM.question + '”';
   const clueTxt = SIM.clue.map(([a, b]) => a === b ? a : a + '–' + b).join(', ');
   document.getElementById('simInfo').innerHTML = `<b>Q:</b> ${SIM.question}<br><b>Answer:</b> ${SIM.answer}<br><b>Clue frames:</b> ${clueTxt} of ${SIM.n} &middot; ${SIM.category}`;
-  const hasHeat = SIM.id === 'BV1cF411o72x_q0';
-  document.getElementById('heatWrap').hidden = !hasHeat;
   drawSim(true);
 }
 fetch('./static/data/v2/temporal_bias.json').then(r => r.json()).then(d => {
