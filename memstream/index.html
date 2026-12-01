@@ -16,8 +16,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
   
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
 
@@ -149,13 +147,13 @@
         <br>
 
         <h2 class="subtitle has-text-centered">
-          <b>TL;DR:</b> <i>Training-free sparse sliding-window attention + retrieval mixture-of-experts for streaming video understanding at high token budgets.</i>
+          <b>TL;DR:</b> <i>Training-free sparse sliding-window attention + retrieval ensemble for streaming video understanding at high token budgets.</i>
         </h2>
 
         <br>
 
         <div class="has-text-centered">
-          <img src="./static/images/teaser.png" alt="Teaser" style="width: 100%;" />
+          <img src="./static/images/teaser_v2.png" alt="Teaser" style="width: 100%;" />
         </div>
 
       </div>
@@ -173,13 +171,14 @@
           <h2 class="title is-3">Abstract</h2>
           <div class="content has-text-justified">
             <p>
-              Online video understanding requires models to robustly encode, store, and retrieve information from a continuous video stream to support accurate video question answering (VQA). 
-              Existing state-of-the-art approaches rely on key-value caching to accumulate frame-level information over time, but use a limited number of tokens per frame, 
-              leading to the loss of fine-grained visual details. In this work, we propose scaling the token budget to enable more granular spatial and temporal understanding and reasoning. 
-              First, we find that current methods are ill-equipped to handle dense streams: their feature encoding causes query-frame similarity scores to increase over time, 
-              biasing retrieval toward later frames. To address this, we introduce an <strong>adaptive selection strategy</strong> that reduces token redundancy while preserving local spatiotemporal information. 
-              We further propose a <strong>training-free retrieval mixture-of-experts</strong> that leverages external models to better identify relevant frames. Our method, MemStream, 
-              achieves +8.0% on CG-Bench, +8.5% on LVBench, and +2.4% on VideoMME (Long) over ReKV with Qwen2.5-VL-7B.
+              Online video understanding requires models to robustly encode, store, and retrieve information from a continuous stream to support accurate question answering.
+              Existing approaches rely on key&ndash;value caching to accumulate frame-level representations over time, but allocate only a limited token budget per frame,
+              causing loss of fine-grained visual detail.
+              We find that naively scaling this budget harms retrieval quality and question-answering performance, as denser token streams introduce redundancy that degrades query&ndash;frame similarity.
+              To address this, we first introduce an <strong>adaptive selection strategy</strong> that reduces token redundancy while preserving local spatiotemporal information.
+              Second, we propose a <strong>training-free retrieval ensemble</strong> that leverages external models to better identify relevant frames.
+              Our method, <strong>MemStream</strong>, achieves +8.0% on CG-Bench, +8.5% on LVBench, and +2.4% on VideoMME (Long) over ReKV with Qwen2.5-VL-7B.
+              Furthermore, we show that MemStream consistently improves performance across several Video-LLMs for long-video understanding.
             </p>
           </div>
         </div>
@@ -226,6 +225,22 @@
       </p>
     </div>
   </section>
+
+  <!-- Layer-wise Retrieval -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Layer-wise Retrieval is Unreliable</h2>
+      <div class="has-text-centered">
+        <img src="./static/images/recall_variance_poster.png" alt="Distribution of layer-wise alignment scores" style="width: 75%;" />
+      </div>
+      <br>
+      <p class="content has-text-justified">
+        Retrieval quality is unreliable even at lower token budgets: recall changes drastically depending on the layer, and it is <strong>highly variable even within a single layer</strong>.
+        While some layers consistently identify the relevant video segment, others miss it entirely.
+        Internal KV features alone also often lack fine-grained visual detail, particularly for questions about precise object attributes or subtle motion cues.
+      </p>
+    </div>
+  </section>
   
   <br>
 
@@ -234,21 +249,21 @@
   <div class="container is-max-desktop">
       <h2 class="title is-3 has-text-centered">Method</h2>
       <div class="has-text-centered">
-        <img src="./static/images/method.png" alt="Method" style="width: 100%;" />
+        <img src="./static/images/method_v2.png" alt="Method: (a) Adaptive Key Selection, (b) Retrieval Ensemble" style="width: 100%;" />
       </div>
       <br>
       <p class="content has-text-justified">
         We introduce MemStream, a training-free unified framework for effective encoding and retrieval of dense video streams. 
         During encoding, we apply an <strong>adaptive selection strategy</strong> to identify and preserve critical video information in the sliding window. 
-        When retrieving from the KV-cache, we propose a <strong>retrieval mixture-of-experts</strong> that leverages external models to boost retrieval quality.
+        When retrieving from the KV-cache, we propose a <strong>retrieval ensemble</strong> that leverages external models to boost retrieval quality.
       </p>
         <br>
         <p class="content has-text-justified">
         <strong>Adaptive Key Selection (AKS)</strong> identifies and eliminates temporal redundancy in the sliding window. 
         For each pair of adjacent key features, we compute patch-wise cosine similarity between corresponding spatial tokens and select the top-k least similar 
-        (i.e., most distinctive) patch features, where k is fixed. Our <strong>mixture-of-experts retrieval</strong> design fuses internal attention-based signals 
-        with external vision model retrieval using reciprocal rank fusion (RRF). 
-        This approach allows strong retrieval signals from one expert to compensate for weaker signals from another.
+        (i.e., most distinctive) patch features, where k is fixed. Our <strong>retrieval ensemble</strong> fuses internal attention-based signals
+        with external vision model retrieval using reciprocal rank fusion (RRF).
+        This approach allows strong retrieval signals from one source to compensate for weaker signals from another.
       </p>
     </div>
 </section>
@@ -259,92 +274,49 @@
   <section class="section">
     <div class="container is-max-desktop">
       <h2 class="title is-3 has-text-centered">Quantitative Results</h2>
-      
-      <div class="chart-container">
-        <div class="chart-card">
-          <h3>CG-Bench</h3>
-          <canvas id="cgChart"></canvas>
-        </div>
 
-        <div class="chart-card">
-          <h3>LVBench</h3>
-          <canvas id="lvChart"></canvas>
-        </div>
-
-        <div class="chart-card">
-          <h3>VideoMME</h3>
-          <canvas id="videoChart"></canvas>
-        </div>
+      <div class="has-text-centered">
+        <img src="./static/images/main_results_bars_poster.png" alt="MemStream vs ReKV on CG-Bench and LVBench across three Video-LLMs" style="width: 75%;" />
       </div>
       <br>
       <p class="content has-text-justified">
-        We show performance on CG-Bench, LVBench, and VideoMME. Replacing full sliding-window attention with our AKS strategy improves performance by 5.5% on CG-Bench and 4.1% on LVBench. 
-        Adding our retrieval mixture-of-experts provides an additional 2.4% gain on CG-Bench and 4.3% on LVBench. 
-        Our strategy surpasses external retrieval alone with a 2.3% improvement on both CG-Bench and LVBench.
+        MemStream consistently improves over ReKV across Video-LLMs (LLaVA-OV-7B, InternVL3-8B, Qwen2.5-VL-7B) on both CG-Bench and LVBench,
+        with gains of up to <strong>+8.0% on CG-Bench</strong> and <strong>+8.5% on LVBench</strong>.
+      </p>
+
+      <br>
+      <div class="has-text-centered">
+        <img src="./static/images/layer_wise_recall_poster.png" alt="Mean layer-wise recall for Full SWA, AKS, and AKS + Retrieval Ensemble" style="width: 75%;" />
+      </div>
+      <br>
+      <p class="content has-text-justified">
+        AKS and the retrieval ensemble <strong>substantially raise layer-wise recall</strong>: averaged over layers, recall improves from 0.16 (full sliding-window attention)
+        to 0.29 with AKS and 0.52 with AKS + retrieval ensemble.
+      </p>
+
+      <br>
+      <div class="has-text-centered">
+        <img src="./static/images/token_scaling_poster.png" alt="Accuracy as tokens per frame increase from 256 to 768" style="width: 75%;" />
+      </div>
+      <br>
+      <p class="content has-text-justified">
+        As tokens per frame increase from 256 to 768, AKS remains above full encoding at every budget on both benchmarks,
+        enabling scaling to <strong>3&times; higher token budgets</strong>.
+      </p>
+
+      <br>
+      <div class="has-text-centered">
+        <img src="./static/images/component_breakdown_web.png" alt="Breakdown of performance gains on Qwen2.5-VL-7B across CG-Bench, LVBench, and VideoMME" style="width: 100%;" />
+      </div>
+      <br>
+      <p class="content has-text-justified">
+        Breakdown of gains on Qwen2.5-VL-7B (Int. = internal KV-cache retrieval, Ext. = external retrieval, Ens. = our retrieval ensemble).
+        AKS and external retrieval each independently improve over full sliding-window attention; replacing full attention with AKS alone
+        adds <strong>+5.5%</strong> on CG-Bench and <strong>+4.1%</strong> on LVBench.
+        Combining AKS with our retrieval ensemble achieves the best results on CG-Bench and LVBench, while AKS with internal retrieval is best on VideoMME.
       </p>
     </div>
   </section>
-
-  <script>
-    const labels = [
-      "ReKV",
-      "AKS (Internal)",
-      "Full (External)",
-      "AKS (MoE)"
-    ];
-
-    const colors = [
-      "#B0B0B0",     // ReKV - gray
-      "#A8D5E2",     // AKS (Internal) - pastel blue
-      "#B5E5CF",     // Full (External) - pastel green
-      "#FFB3BA"      // AKS (MoE) - pastel pink
-    ];
-
-    function createChart(canvasId, dataValues, minValue) {
-      new Chart(document.getElementById(canvasId), {
-        type: 'bar',
-        data: {
-          labels: labels,
-          datasets: [{
-            data: dataValues,
-            backgroundColor: colors
-          }]
-        },
-        options: {
-          maintainAspectRatio: false,
-          interaction: {
-            intersect: false,
-            mode: 'index'
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  return context.raw + "%";
-                }
-              }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: false,
-              min: minValue,
-              title: {
-                display: true,
-                text: "Accuracy (%)"
-              }
-            }
-          }
-        }
-      });
-    }
-
-    // Qwen2.5-VL Results
-    createChart("cgChart", [36.17, 41.63, 41.77, 44.19], 34);
-    createChart("lvChart", [39.64, 43.77, 45.84, 48.10], 38);
-    createChart("videoChart", [51.78, 54.56, 50.89, 54.22], 49);
-  </script>
 
   <br>
 
