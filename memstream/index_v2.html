@@ -293,7 +293,7 @@ footer{margin-top:64px;padding:28px 0 44px;border-top:1px solid var(--line);colo
   <div class="wrap">
     <div class="rv">
       <h2>Streaming Video QA with KV-Cache Memory</h2>
-      <p class="lede">To process videos that exceed a model's context window, streaming Video-LLMs encode frames incrementally as they arrive and store their key&ndash;value states in an external cache that can be queried at any time.</p>
+      <p class="lede">Streaming Video-LLMs process videos beyond their context length by encoding frames incrementally as they arrive and storing their key&ndash;value states in an external cache that can be queried at any time.</p>
     </div>
 
     <div class="block rv" id="kv-memory">
@@ -311,7 +311,6 @@ footer{margin-top:64px;padding:28px 0 44px;border-top:1px solid var(--line);colo
           <p class="kvstep" data-s="ret"><b>2. Retrieve:</b> Given a question, each transformer layer scores stored frame keys against the query, retrieves the <b>top-k</b> frames from the cache, and conditions generation on those retrieved states.</p>
         </div>
       </div>
-      <p class="cap" style="max-width:820px">Because the same cached key&ndash;value states are used for both frame retrieval and answer generation, retrieval accuracy depends directly on keeping stored frame representations discriminative and visually detailed.</p>
     </div>
 
   </div>
@@ -327,7 +326,7 @@ footer{margin-top:64px;padding:28px 0 44px;border-top:1px solid var(--line);colo
     <div class="block grid2 wide-r rv">
       <div>
         <h3 id="tradeoff" data-toc="Per-frame token budget">Per-Frame Token Resolution</h3>
-        <p>Long-video systems face a compute trade-off between temporal sampling rate and per-frame spatial resolution. Aggressive frame subsampling misses brief events, whereas allocating too few visual tokens per frame discards fine-grained details such as on-screen text, small objects, and subtle motion.</p>
+        <p>Current long-video systems must trade off temporal granularity against spatial granularity. Aggressive frame subsampling can miss short but critical events, while heavy spatial subsampling can discard fine-grained details such as on-screen text and small objects.</p>
         <p>Existing streaming KV-cache methods typically operate at low per-frame budgets (e.g., 64 tokens per frame). We examine what happens when we scale up the visual <span class="term-wrap"><button type="button" class="term" aria-expanded="false" aria-controls="tbPop">token budget</button><span class="pop" id="tbPop" role="tooltip" hidden><b>Token budget</b> refers to the number of visual tokens per frame. Qwen2.5-VL uses dynamic resolution, where input resolution determines token count; our standard high-budget setting uses roughly 200&ndash;256 tokens per frame.</span></span> per frame.</p>
       </div>
       <div class="card pix">
@@ -355,8 +354,8 @@ footer{margin-top:64px;padding:28px 0 44px;border-top:1px solid var(--line);colo
         <p>We adapt <a href="https://arxiv.org/abs/2503.00540" target="_blank" rel="noopener">ReKV</a> to Qwen2.5-VL-7B and evaluate QA accuracy as the per-frame token budget increases from 64 to 256:</p>
         <ul class="pts">
           <li><b>Uniform frame sampling</b> improves steadily with higher resolution (37.3% &rarr; 41.5% on LVBench).</li>
-          <li><b>ReKV</b> remains nearly flat across the same budgets (37.1% &rarr; 38.0%), falling 3.6 points behind uniform sampling at 256 tokens per frame.</li>
-          <li>Evaluating against ground-truth clue intervals on <a href="https://arxiv.org/abs/2412.12075" target="_blank" rel="noopener">CG-Bench</a> shows that retrieval recall itself drops as tokens per frame increase.</li>
+          <li><b>KV-cache retrieval (ReKV)</b> barely improves (37.1% &rarr; 38.0%), falling 3.6 points behind uniform sampling at 256 tokens per frame.</li>
+          <li>Evaluating against ground-truth clue intervals on <a href="https://arxiv.org/abs/2412.12075" target="_blank" rel="noopener">CG-Bench</a> shows that retrieval recall itself drops as the token budget increases.</li>
         </ul>
       </div>
       <div class="card">
@@ -407,7 +406,6 @@ footer{margin-top:64px;padding:28px 0 44px;border-top:1px solid var(--line);colo
         <div class="simgrid">
           <div>
             <svg class="chart" id="simChart" viewBox="0 0 520 390" role="img" aria-label="Normalized query-frame similarity across 241 frames at 64 and 256 tokens per frame"></svg>
-            <p class="cap">Min&ndash;max normalized query&ndash;frame similarity at a single layer for <i id="simQ"></i> Green band: ground-truth clue frames. Each example opens at the layer with highest 64-token recall; use the slider to inspect other layers.</p>
           </div>
           <div class="heatrow">
             <div class="casebox" id="simInfo"></div>
@@ -500,7 +498,7 @@ footer{margin-top:64px;padding:28px 0 44px;border-top:1px solid var(--line);colo
     <div class="block rv" style="max-width:820px">
       <div>
         <h3 id="ensemble" data-toc="Retrieval ensemble">Retrieval Ensemble</h3>
-        <p>Internal KV features capture multi-frame context from the LLM but can miss fine-grained visual attributes, whereas standalone vision&ndash;language encoders (PE-Core) provide strong frame-level alignment without temporal context. We combine each layer's internal ranking with external retrieval scores using Reciprocal Rank Fusion (RRF):</p>
+        <p>Internal KV features capture multi-frame context from the LLM but can miss fine-grained visual attributes, whereas standalone vision&ndash;language encoders (<a href="https://arxiv.org/abs/2504.13181" target="_blank" rel="noopener">PE-Core</a>) provide strong frame-level alignment without temporal context. We combine each layer's internal ranking with external retrieval scores using Reciprocal Rank Fusion (RRF):</p>
         <div class="formula">RRF(f) = &sum;<sub>r &isin; rankings</sub> 1 / (k + r(f))</div>
         <ul class="pts">
           <li>Combining <b>ranks</b> rather than raw cosine scores avoids scale mismatches between internal LLM keys and external embeddings.</li>
@@ -852,10 +850,7 @@ function drawTwist(b) {
   // gap annotation at 256
   const gap = d.uni[2] - d.rekv[2], gx = X(1.82), gy = (Y(d.uni[1] + .82 * (d.uni[2] - d.uni[1])) + Y(d.rekv[1] + .82 * (d.rekv[2] - d.rekv[1]))) / 2;
   const gt = el('text', { x: gx, y: gy + 4, 'text-anchor': 'middle', style: `font-weight:700;font-size:16px;fill:${cr}`, opacity: 0 }, tsv); gt.textContent = '\u2212' + (Math.round((gap + 1e-9) * 10) / 10).toFixed(1);
-  if (reduce) { bandEl.setAttribute('opacity', .1); gt.setAttribute('opacity', 1); return; }
-  lines.forEach(({ ln }) => { const len = ln.getTotalLength(); ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len; ln.getBoundingClientRect(); ln.style.transition = 'stroke-dashoffset 1s ease'; ln.style.strokeDashoffset = 0; });
-  [bandEl, gt].forEach(e => { e.style.transition = 'opacity .5s ease 1s'; });
-  requestAnimationFrame(() => { bandEl.setAttribute('opacity', .1); gt.setAttribute('opacity', 1); });
+  bandEl.setAttribute('opacity', .1); gt.setAttribute('opacity', 1);
 }
 let twistDrawn = false;
 new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !twistDrawn) { twistDrawn = true; drawTwist('lv'); } }), { threshold: .4 }).observe(tsv);
@@ -888,7 +883,6 @@ function drawSim(animate) {
     const top = sdat.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 8).map(o => o[1]);
     const ry = t === '64' ? PB + 70 : PB + 82;
     top.forEach(i => { el('circle', { cx: X(i), cy: Y(sdat[i]), r: 3.6, fill: c, stroke: '#fff', 'stroke-width': 1 }, ssv); el('rect', { x: X(i) - 2, y: ry - 5, width: 4, height: 10, rx: 1, fill: c }, ssv); });
-    if (animate && !reduce) { const len = ln.getTotalLength(); ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len; ln.getBoundingClientRect(); ln.style.transition = 'stroke-dashoffset 1s ease'; ln.style.strokeDashoffset = 0; }
   });
   document.getElementById('simLayerRead').textContent = layer;
   document.getElementById('heat64').src = `./static/images/v2/selfsim/${SIM.id}/L${layer}_64.png`;
@@ -897,7 +891,6 @@ function drawSim(animate) {
 function setCase(k) {
   SIM = CASES[k];
   document.getElementById('simLayer').value = SIM.layer;
-  document.getElementById('simQ').textContent = '“' + SIM.question + '”';
   const clueTxt = SIM.clue.map(([a, b]) => a === b ? a : a + '–' + b).join(', ');
   document.getElementById('simInfo').innerHTML = `<b>Q:</b> ${SIM.question}<br><b>Answer:</b> ${SIM.answer}<br><b>Clue frames:</b> ${clueTxt} of ${SIM.n} &middot; ${SIM.category}`;
   drawSim(true);
@@ -928,9 +921,6 @@ fetch('./static/data/recall_vs_tpf.json').then(r => r.json()).then(d => {
   el('text', { x: X(3) + 12, y: Y(mean[3]) + 4, style: `font-weight:700;fill:${css('--rekv-deep')}` }, sv).textContent = 'Mean ' + mean[3].toFixed(1) + '%';
   el('text', { x: X(0) + 10, y: Y(mean[0]) - 10, style: `font-weight:700;fill:${css('--rekv-deep')}` }, sv).textContent = mean[0].toFixed(1) + '%';
   el('text', { x: X(3) + 12, y: Y(d.recall['Text Perception'][3]) + 4, style: 'fill:#8f9ab3;font-size:12px' }, sv).textContent = 'per category';
-  let drawn = false;
-  const go = () => { if (drawn) return; drawn = true; if (reduce) return; lines.forEach(ln => { const len = ln.getTotalLength(); ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len; ln.getBoundingClientRect(); ln.style.transition = 'stroke-dashoffset 1s ease'; ln.style.strokeDashoffset = 0; }); };
-  new IntersectionObserver(es => es.forEach(e => e.isIntersecting && go()), { threshold: .4 }).observe(sv);
 });
 
 /* ---- AKS: animated schematic (poster style) ---- */
@@ -1158,7 +1148,7 @@ function buildRecall() {
     recallChart = new Chart(document.getElementById('recallChart'), {
       type: 'line', plugins: [gainLabels],
       data: { labels: d.full.layer, datasets: [mk('full', 'Full SWA', '#8c8c8c'), mk('aks', 'AKS', '#f0a03c'), mk('ens', 'AKS + Retrieval Ensemble', '#5b7bd5')] },
-      options: { maintainAspectRatio: false, layout: { padding: { top: 16, right: 24, left: 6 } }, animation: reduce ? false : { duration: 900 }, interaction: { mode: 'index', intersect: false },
+      options: { maintainAspectRatio: false, layout: { padding: { top: 16, right: 24, left: 6 } }, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => 'Layer ' + i[0].label, label: c => `${c.dataset.label}: ${c.raw.toFixed(2)}` } } },
         scales: { x: { title: { display: true, text: 'Layer' }, grid: { display: false } }, y: { min: 0, max: .7, ticks: { stepSize: .1 }, title: { display: true, text: 'Mean recall' } } } }
     });
