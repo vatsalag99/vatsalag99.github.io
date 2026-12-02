@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
@@ -9,70 +9,554 @@
   <title>Going Down Memory Lane</title>
 
   <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
 
-  <!-- Bulma -->
+  <!-- Stylesheets -->
   <link rel="stylesheet" href="./static/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
-  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 
   <style>
+    @font-face {
+      font-family: "DejaVu Serif";
+      src: url(https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSerif.ttf) format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "DejaVu Serif";
+      src: url(https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSerif-Italic.ttf) format("truetype");
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "DejaVu Serif";
+      src: url(https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSerif-Bold.ttf) format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --ink: #1d1d1f;
+      --ink2: #4a4a50;
+      --ink3: #76767e;
+      --bg2: #f4f5f7;
+      --line: rgba(0, 0, 0, 0.10);
+      --line2: rgba(0, 0, 0, 0.22);
+      --ms: #5b7bd5;
+      --ms-deep: #2f4fa8;
+      --rekv: #e8908f;
+      --rekv-deep: #c0504f;
+      --aks: #f0a03c;
+      --clue: #3a9a4a;
+      --clue-wash: rgba(58, 154, 74, 0.16);
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --serif: 'Source Serif 4', Georgia, serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: var(--sans);
+      color: var(--ink);
+    }
+
+    .has-text-justified h1,
+    .has-text-justified h2,
+    .has-text-justified h3,
+    .has-text-justified h4 {
+      text-align: left;
     }
 
     .publication-title {
-      font-family: 'Source Serif 4', serif;
+      font-family: var(--serif);
       font-weight: 600;
       line-height: 1.15;
       letter-spacing: -0.005em;
     }
 
     .publication-authors {
+      font-family: var(--sans);
       margin-top: 0.5em;
+    }
+
+    .publication-venue {
+      font-family: var(--sans);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #363636;
+      margin: 0.45em auto 0;
     }
 
     .hero {
       padding-top: 3rem;
-      padding-bottom: 2rem;
+      padding-bottom: 1.5rem;
     }
 
     .publication-links {
-      margin-top: 1.5rem;
+      margin-top: 1.25rem;
     }
 
-    .chart-container {
+    /* Interactive figure containers & controls */
+    .fig-box {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 13px 16px;
+      background: #fff;
+    }
+
+    .fig-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .fig-row-2 > .fig-box {
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 30px;
+    }
+    @media (max-width: 820px) {
+      .fig-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fig-text-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .fig-text-row + .fig-text-row {
+      margin-top: 50px;
+    }
+    .fig-text-row .content {
+      text-align: left;
+    }
+    .fig-text-row .content p:not(:last-child) {
+      margin-bottom: 0.6em;
+    }
+    .fig-text-row .content ul,
+    .fig-text-row .content ol {
+      margin-top: 0.4em;
+      margin-bottom: 0.6em;
+      margin-left: 1.3em;
+    }
+    .fig-text-row .content li + li {
+      margin-top: 0.3em;
+    }
+    .fig-text-row.aks-row,
+    .fig-text-row.text-first {
+      grid-template-columns: 1fr 1.25fr;
+    }
+    @media (max-width: 820px) {
+      .fig-text-row,
+      .fig-text-row.aks-row,
+      .fig-text-row.text-first {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ctrls {
+      display: flex;
       flex-wrap: wrap;
-      margin-top: 2rem;
+      gap: 10px 16px;
+      align-items: center;
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: var(--ink2);
+    }
+    .ctrls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    input[type=range] {
+      accent-color: var(--ms);
     }
 
-    .chart-card {
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-      flex: 1;
-      min-width: 280px;
+    .seg {
+      display: inline-flex;
+      background: var(--bg2);
+      border-radius: 5px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg.wrapx {
+      flex-wrap: wrap;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      font: 500 0.84rem var(--sans);
+      padding: 4px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--ink2);
+    }
+    .seg button[aria-pressed=true] {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
-    .chart-card h3 {
-      margin-bottom: 15px;
-      font-size: 1.2rem;
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line2);
+      font: 500 0.84rem var(--sans);
+      cursor: pointer;
+    }
+    .replay-btn:hover {
+      background: var(--bg2);
+    }
+
+    .seg button:focus-visible,
+    .replay-btn:focus-visible,
+    input[type=range]:focus-visible,
+    input[type=checkbox]:focus-visible {
+      outline: 2px solid var(--ms);
+      outline-offset: 2px;
+    }
+
+    .readout {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink2);
+    }
+
+    .fig-note {
+      font-size: 0.86rem;
+      color: var(--ink3);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    /* KV-cache & AKS animated schematics */
+    .kvd svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .kvd svg text {
+      font-family: "DejaVu Serif", Georgia, serif;
+    }
+    .kvd .kvstep {
+      margin: 10px 0 0;
+      display: none;
+      color: var(--ink2);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .kvd .kvstep.on {
+      display: block;
+    }
+    .kvd .fr, .kvd .cell, .kvd .bar, .kvd .flow, .aks .ak {
+      transition: all 0.45s ease;
+    }
+
+    /* Pixelation demo */
+    .pixpair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .pixpair figure {
+      margin: 0;
+    }
+    .pixpair img,
+    .pixpair canvas {
+      width: 100%;
+      aspect-ratio: 640 / 366;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+    }
+    .pixpair canvas {
+      image-rendering: pixelated;
+      background: #000;
+    }
+    .pixpair figcaption {
+      font-size: 0.82rem;
+      color: var(--ink2);
+      text-align: center;
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    /* SVG charts */
+    svg.chart {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+    svg.chart .ax {
+      stroke: var(--line2);
+    }
+    svg.chart .gd {
+      stroke: rgba(0, 0, 0, 0.08);
+    }
+    svg.chart text {
+      font: 12px var(--sans);
+      fill: var(--ink2);
+    }
+    #twistChart text {
+      font-size: 14px;
+    }
+    #recallTpf text,
+    #simChart text {
+      font-size: 13px;
+    }
+    svg.chart .ln {
+      fill: none;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Query-frame similarity & self-similarity explorer */
+    .simgrid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .simgrid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .casebox {
+      font-size: 0.88rem;
+      color: var(--ink2);
+      background: var(--bg2);
+      border-radius: 5px;
+      padding: 10px 13px;
+      line-height: 1.5;
+    }
+    .casebox b {
+      color: var(--ink);
+    }
+    .heatpair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .heatpair figure {
+      margin: 0;
+    }
+    .heatpair img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .heatpair figcaption {
+      text-align: center;
+      font-size: 0.82rem;
       font-weight: 600;
+      margin-top: 5px;
+    }
+    .heatpair figure:first-child figcaption { color: var(--ms-deep); }
+    .heatpair figure:last-child figcaption { color: var(--rekv-deep); }
+    .tg { font-weight: 600; }
+    .tg64 { color: var(--ms-deep); }
+    .tg256 { color: var(--rekv-deep); }
+    .tg input { accent-color: currentColor; }
+
+    /* RRF ranking strip */
+    .formula {
+      font-family: "DejaVu Serif", Georgia, serif;
+      font-size: 1.12rem;
+      text-align: center;
+      margin: 14px 0;
+      color: var(--ink);
+    }
+    .strip svg {
+      width: 100%;
+      display: block;
+    }
+    .strip text {
+      font-family: var(--sans);
+      font-size: 12px;
+      fill: var(--ink2);
+    }
+    .thumbs {
+      margin-top: 14px;
+    }
+    .thumbs h4 {
+      margin: 0 0 8px;
+      font: 600 0.88rem var(--sans);
+      color: var(--ink2);
+    }
+    .thumbs .row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .thumbs .row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .thumbs figure {
+      margin: 0;
+    }
+    .thumbs img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 4px;
+      outline: 2px solid var(--clue);
+      outline-offset: -2px;
+      display: block;
+    }
+    .thumbs figcaption {
+      font: 500 0.8rem var(--sans);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink3);
+      text-align: center;
+      margin-top: 4px;
     }
 
-    .chart-card canvas {
-      height: 300px !important;
-      width: 100% !important;
+    /* Quantitative results tabs */
+    .res-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .res-tabs button {
+      border: 0;
+      background: none;
+      padding: 8px 14px;
+      font: 500 0.94rem var(--sans);
+      color: var(--ink2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .res-tabs button:hover {
+      color: var(--ink);
+    }
+    .res-tabs button[aria-selected=true] {
+      color: var(--ink);
+      font-weight: 600;
+      border-color: var(--ms);
+    }
+    .tabpane[hidden] {
+      display: none;
+    }
+    .tabpane img.plot {
+      display: block;
+      width: 85%;
+      margin: 0 auto;
+    }
+    @media (max-width: 700px) {
+      .tabpane img.plot {
+        width: 100%;
+      }
+    }
+    .chartbox {
+      position: relative;
+      height: 340px;
     }
 
+    /* Qualitative stepper */
+    .stepper .slide {
+      display: none;
+    }
+    .stepper .slide.on {
+      display: block;
+    }
+    .stepper .tl {
+      margin-top: 12px;
+    }
+    .stepper .tl svg {
+      width: 100%;
+      display: block;
+    }
+    .stepper .tl text {
+      font-family: var(--sans);
+      font-size: 12px;
+      fill: var(--ink2);
+    }
+    .stepper .nav2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .stepper .nav2 button {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--line2);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    .stepper .nav2 button:hover {
+      background: var(--bg2);
+    }
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+    .dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line2);
+      cursor: pointer;
+    }
+    .dots span.on {
+      background: var(--ms);
+    }
+
+    /* BibTeX */
+    .bibwrap {
+      position: relative;
+    }
+    .bibwrap .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      font: 500 0.78rem var(--sans);
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line2);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .bibwrap .copy-btn:hover {
+      background: #ebebee;
+    }
   </style>
-
 </head>
 
 <body>
@@ -106,10 +590,12 @@
         </div>
 
         <div class="is-size-6 publication-authors">
-          <span class="author-block"><sup>1</sup>University of Maryland</span>
-          <span class="author-block"><sup>2</sup>TikTok</span>
+          <span class="author-block"><sup>1</sup>University of Maryland</span>&nbsp;&nbsp;
+          <span class="author-block"><sup>2</sup>TikTok</span>&nbsp;&nbsp;
           <span class="author-block"><sup>*</sup>Internship at TikTok</span>
         </div>
+
+        <div class="publication-venue">NeurIPS 2026</div>
 
         <div class="column has-text-centered">
           <div class="publication-links">
@@ -141,31 +627,33 @@
               </a>
             </span>
 
+            <span class="link-block">
+              <a href="#bibtex" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon">
+                  <i class="fas fa-quote-right"></i>
+                </span>
+                <span>BibTeX</span>
+              </a>
+            </span>
+
           </div>
         </div>
 
-        <br>
-
-        <h2 class="subtitle has-text-centered">
+        <h2 class="subtitle has-text-centered" style="margin-top: 0.5rem;">
           <b>TL;DR:</b> <i>Training-free sparse sliding-window attention + retrieval ensemble for streaming video understanding at high token budgets.</i>
         </h2>
 
-        <br>
-
-        <div class="has-text-centered">
-          <img src="./static/images/teaser_v2.png" alt="Teaser" style="width: 100%;" />
+        <div class="has-text-centered" style="margin-top: 1.25rem;">
+          <img src="./static/images/teaser_v2.png" alt="MemStream overview" style="width: 100%;" />
         </div>
 
       </div>
     </div>
   </section>
 
-  <br>
-
+  <!-- Abstract -->
   <section class="section">
-    <div class="container  is-max-desktop has-text-centered">
-
-      <!-- Abstract. -->
+    <div class="container is-max-desktop has-text-centered">
       <div class="columns is-centered has-text-centered">
         <div class="column is-four-fifths">
           <h2 class="title is-3">Abstract</h2>
@@ -183,181 +671,1019 @@
           </div>
         </div>
       </div>
+    </div>
   </section>
 
-  <br>
+  <!-- Streaming Video QA Setting -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Streaming Video QA with KV-Cache Memory</h2>
 
-  <!-- Motivation Figures -->
+      <div class="fig-box kvd">
+        <div class="ctrls">
+          <div class="seg" role="group" aria-label="Step" id="kvSeg">
+            <button data-s="enc" aria-pressed="true">1. Encode</button>
+            <button data-s="ret" aria-pressed="false">2. Retrieve</button>
+          </div>
+          <button class="replay-btn" id="kvReplay"><i class="fas fa-rotate-right"></i>Replay</button>
+        </div>
+        <svg id="kvSvg" viewBox="0 10 920 330" role="img" aria-label="Animated diagram of KV-cache memory: frames are encoded with sliding-window attention into a KV-cache, then a question retrieves the top-k frames"></svg>
+        <div>
+          <p class="kvstep" data-s="enc">Each incoming frame attends over a local sliding window of recent frames and appends its K/V states to the KV-cache without re-encoding earlier frames.</p>
+          <p class="kvstep" data-s="ret">At query time, each layer scores stored frame keys against the question, retrieves the top-k frames from the cache, and conditions answer generation on them.</p>
+        </div>
+      </div>
+
+      <p class="content has-text-justified" style="margin-top: 0.9rem;">
+        Streaming Video-LLMs process videos beyond their context window by encoding frames incrementally as they arrive and storing their key&ndash;value states in an external KV-cache that can be queried at any time.
+      </p>
+    </div>
+  </section>
+
+  <!-- Motivation 1: Scaling Tokens Degrades Retrieval Performance -->
   <section class="section">
     <div class="container is-max-desktop">
       <h2 class="title is-3 has-text-centered">Scaling Tokens Degrades Retrieval Performance</h2>
-      <div class="has-text-centered">
-        <img src="./static/images/retrieval_analysis.png" alt="Retrieval Analysis" style="width: 100%;" />
+
+      <div class="fig-box">
+        <div class="ctrls">
+          <span>Tokens per frame:</span>
+          <div class="seg" role="group" aria-label="Tokens per frame" id="pixSeg">
+            <button data-n="16" aria-pressed="false">16</button>
+            <button data-n="64" aria-pressed="true">64</button>
+            <button data-n="256" aria-pressed="false">256</button>
+            <button data-n="1024" aria-pressed="false">1024</button>
+          </div>
+          <span class="readout" id="pixRead">64 tokens per frame</span>
+        </div>
+        <div class="pixpair">
+          <figure>
+            <img src="./static/images/v2/pizza_frame.jpg" alt="Original video frame showing a pizza shop with overlaid score text">
+            <figcaption>Original frame</figcaption>
+          </figure>
+          <figure>
+            <canvas id="pixCanvas" width="1280" height="732" aria-label="Frame shown at the selected token budget"></canvas>
+            <figcaption id="pixCapN">64 tokens</figcaption>
+          </figure>
+        </div>
       </div>
-      <br>
-      <p class="content has-text-justified">
-        We take a state-of-the-art streaming video understanding approach, ReKV <a href="https://arxiv.org/abs/2503.00540", target="_blank", rel="noopener noreferrer">[1]</a>, and adapt it for Qwen2.5-VL. 
-        We observe that increasing per-frame token budget leads to <strong>substantial declines in average layer-wise recall</strong> 
-        across a variety of different questions on CGBench <a href="https://arxiv.org/abs/2412.12075", target="_blank", rel="noopener noreferrer">[2]</a>. Inspecting further, we find that this is due to progressively <strong> increasing query-frame 
-        similarity scores</strong> across the video.
+
+      <p class="content has-text-justified" style="margin-top: 0.9rem;">
+        <strong>Trade-Offs in Processing Long Video.</strong> Current long-video models face a trade-off between sampling more frames and allocating more visual tokens per frame. Existing streaming KV-cache methods typically operate at low per-frame budgets (e.g., 64 tokens per frame), where fine-grained visual details such as small objects are lost.
       </p>
+
+      <div class="fig-text-row" style="margin-top: 50px;">
+        <div class="fig-box">
+          <svg class="chart" id="recallTpf" viewBox="0 0 520 212" role="img" aria-label="Average layer-wise recall versus tokens per frame for five CG-Bench question categories"></svg>
+          <p class="fig-note">Average layer-wise clue-frame recall on CG-Bench across question categories (bold = mean).</p>
+        </div>
+        <div class="content" style="margin-bottom: 0;">
+          <p>
+            <strong>Layer-wise Recall Drops Across Categories.</strong> <a href="https://arxiv.org/abs/2412.12075" target="_blank" rel="noopener noreferrer">CG-Bench</a> provides ground-truth temporal intervals for the clue frames needed to answer each question, allowing us to directly evaluate KV-cache retrieval.
+          </p>
+          <p>
+            Across all five question categories, increasing the per-frame token budget steadily reduces average layer-wise recall, dropping from 23.4% at 64 tokens per frame to 15.4% at 512 tokens.
+          </p>
+        </div>
+      </div>
+
+      <div class="fig-text-row text-first">
+        <div class="content" style="margin-bottom: 0;">
+          <p>
+            <strong>Increasing Token Budgets Degrades QA Performance.</strong> We adapt <a href="https://arxiv.org/abs/2503.00540" target="_blank" rel="noopener noreferrer">ReKV</a> to Qwen2.5-VL-7B and evaluate QA accuracy as the per-frame token budget increases from 64 to 256:
+          </p>
+          <ul>
+            <li>Uniform frame sampling improves steadily with higher resolution (37.3% &rarr; 41.5% on LVBench).</li>
+            <li>However, encoding the video into the KV-cache and sampling these <i>same frames</i> at higher token budgets degrades performance (&minus;2.6% at 128 tokens and &minus;3.6% at 256 tokens on LVBench).</li>
+          </ul>
+        </div>
+        <div class="fig-box">
+          <div class="ctrls">
+            <div class="seg" role="group" aria-label="Benchmark" id="twistSeg">
+              <button data-b="lv" aria-pressed="true">LVBench</button>
+              <button data-b="cg" aria-pressed="false">CG-Bench</button>
+            </div>
+          </div>
+          <svg class="chart" id="twistChart" viewBox="0 0 520 232" role="img" aria-label="Accuracy versus tokens per frame for uniform sampling and uniform retrieval from the KV-cache"></svg>
+          <p class="fig-note">QA accuracy (%) with Qwen2.5-VL-7B (128 frames, 0.5 FPS cache encoding).</p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Sliding Window Attention -->
+  <!-- Motivation 2: Higher Token Budgets Reduce Discriminability -->
   <section class="section">
     <div class="container is-max-desktop">
       <h2 class="title is-3 has-text-centered">Higher Token Budgets Reduce Discriminability</h2>
-      <div class="has-text-centered">
-        <img src="./static/images/entropy_sims_reversed.png" alt="Distribution of Attention Entropy at Varying Token Budgets" style="width: 100%;" />
+
+      <div class="fig-box">
+        <div class="ctrls">
+          <span>Question:</span>
+          <div class="seg wrapx" role="group" aria-label="Question" id="simCase"></div>
+        </div>
+        <div class="ctrls">
+          <span>Compare:</span>
+          <label class="tg tg64"><input type="checkbox" id="sim64" checked> 64 tokens</label>
+          <label class="tg tg256"><input type="checkbox" id="sim256" checked> 256 tokens</label>
+          <label style="margin-left:auto">Layer <input type="range" id="simLayer" min="0" max="27" value="20" tabindex="0" aria-label="Layer"> <span class="readout" id="simLayerRead">20</span></label>
+        </div>
+        <div class="simgrid">
+          <div>
+            <svg class="chart" id="simChart" viewBox="0 0 520 390" role="img" aria-label="Normalized query-frame similarity across frames at 64 and 256 tokens per frame"></svg>
+          </div>
+          <div>
+            <div class="casebox" id="simInfo"></div>
+            <div style="margin-top: 14px;">
+              <div class="heatpair">
+                <figure>
+                  <img id="heat64" src="./static/images/v2/selfsim/BV1cF411o72x_q0/L20_64.png" alt="Self-similarity of stored frame keys at 64 tokens per frame">
+                  <figcaption>64 tokens</figcaption>
+                </figure>
+                <figure>
+                  <img id="heat256" src="./static/images/v2/selfsim/BV1cF411o72x_q0/L20_256.png" alt="Self-similarity of stored frame keys at 256 tokens per frame">
+                  <figcaption>256 tokens</figcaption>
+                </figure>
+              </div>
+              <p class="fig-note">Pairwise cosine similarity of cached frame keys at the selected layer (shared color scale).</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <br>
-      <p class="content has-text-justified">
 
-        Since query-frame similarity depends on the quality of the key representations in the KV-cache, we analyze the self-similarity of 
-        representative frame vectors in the KV-cache across token budgets. We find that at higher token budgets, frame vectors become more similar, 
-        indicating <strong>increased redundancy and reduced discriminability</strong>. 
-
-        We hypothesize that this is due to the attention mechanism becoming less selective at higher token budgets. We validate this theory by measuring the normalized
-        entropy of the attention scores in the sliding window at varying token budgets. We find that at higher token budgets, the <strong>attention entropy increases</strong>, 
-        indicating <strong>less selective behavior</strong> across the sliding window.
-
+      <p class="content has-text-justified" style="margin-top: 0.9rem;">
+        <strong>Query&ndash;Frame Similarity and Temporal Bias.</strong> At 64 tokens per frame, query&ndash;frame similarity peaks around the ground-truth clue segment (green band), whereas at 256 tokens per frame, scores drift upward toward the end of the video and bias top-k retrieval toward late frames. Pairwise self-similarity heatmaps confirm that cached frame keys become much more correlated at higher budgets, indicating increased redundancy and reduced discriminability.
       </p>
+
+      <div class="fig-text-row" style="margin-top: 50px;">
+        <div>
+          <img src="./static/images/v2/attention_entropy_nt.png" alt="Distribution of normalized sliding-window attention entropy at 64 and 256 tokens per frame" style="width: 100%; display: block;" />
+        </div>
+        <div class="content" style="margin-bottom: 0;">
+          <p>
+            <strong>Higher Token Budgets Reduce Attention Selectivity.</strong> We hypothesize increasing token budget leads to the attention mechanism failing to distinguish relevant spatiotemporal information. Measuring the normalized entropy of sliding-window attention scores confirms that entropy shifts noticeably higher from 64 to 256 tokens per frame, indicating less selective attention across the window.
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Layer-wise Retrieval -->
+  <!-- Motivation 3: Layer-wise Retrieval is Unreliable -->
   <section class="section">
     <div class="container is-max-desktop">
       <h2 class="title is-3 has-text-centered">Layer-wise Retrieval is Unreliable</h2>
       <div class="has-text-centered">
-        <img src="./static/images/recall_variance_poster.png" alt="Distribution of layer-wise alignment scores" style="width: 75%;" />
+        <img src="./static/images/recall_variance_poster.png" alt="Distribution of layer-wise alignment scores" style="width: 75%; margin: 0 auto;" />
       </div>
-      <br>
-      <p class="content has-text-justified">
-        Retrieval quality is unreliable even at lower token budgets: recall changes drastically depending on the layer, and it is <strong>highly variable even within a single layer</strong>.
-        While some layers consistently identify the relevant video segment, others miss it entirely.
-        Internal KV features alone also often lack fine-grained visual detail, particularly for questions about precise object attributes or subtle motion cues.
-      </p>
+      <div class="content has-text-justified" style="margin-top: 0.9rem;">
+        <p>
+          Even at 64 tokens per frame, treating each layer as an independent retriever is unreliable: recall varies substantially across layers and exhibits high variance from question to question within individual layers.
+        </p>
+        <p>
+          Several layers have a median recall of zero, retrieving no relevant frames on most queries. Internal KV features alone also frequently miss fine-grained object attributes or subtle motion cues.
+        </p>
+      </div>
     </div>
   </section>
-  
-  <br>
 
   <!-- Method -->
-<section class="section">
-  <div class="container is-max-desktop">
+  <section class="section">
+    <div class="container is-max-desktop">
       <h2 class="title is-3 has-text-centered">Method</h2>
+      <p class="content has-text-justified">
+        MemStream is a training-free framework for streaming video encoding and retrieval. During encoding, we sparsify sliding-window attention to reduce temporal redundancy; during retrieval, we fuse internal KV rankings with an external vision&ndash;language retriever.
+      </p>
       <div class="has-text-centered">
         <img src="./static/images/method_v2.png" alt="Method: (a) Adaptive Key Selection, (b) Retrieval Ensemble" style="width: 100%;" />
       </div>
-      <br>
-      <p class="content has-text-justified">
-        We introduce MemStream, a training-free unified framework for effective encoding and retrieval of dense video streams. 
-        During encoding, we apply an <strong>adaptive selection strategy</strong> to identify and preserve critical video information in the sliding window. 
-        When retrieving from the KV-cache, we propose a <strong>retrieval ensemble</strong> that leverages external models to boost retrieval quality.
-      </p>
-        <br>
-        <p class="content has-text-justified">
-        <strong>Adaptive Key Selection (AKS)</strong> identifies and eliminates temporal redundancy in the sliding window. 
-        For each pair of adjacent key features, we compute patch-wise cosine similarity between corresponding spatial tokens and select the top-k least similar 
-        (i.e., most distinctive) patch features, where k is fixed. Our <strong>retrieval ensemble</strong> fuses internal attention-based signals
-        with external vision model retrieval using reciprocal rank fusion (RRF).
-        This approach allows strong retrieval signals from one source to compensate for weaker signals from another.
+
+      <div class="fig-text-row aks-row" style="margin-top: 50px;">
+        <div class="content" style="margin-bottom: 0;">
+          <h3 class="title is-4">Sparsifying Sliding-Window Attention</h3>
+          <p>
+            To prevent redundant spatial tokens from dominating sliding-window attention, we introduce <strong>Adaptive Key Selection (AKS)</strong>, which retains the spatial tokens that change most from the preceding frame:
+          </p>
+          <ol>
+            <li>Compute patch-wise cosine similarity between each key and the key at the same spatial position in the previous frame (before rotary positional embeddings).</li>
+            <li>Select the top-k least similar (most distinctive) patch keys per frame.</li>
+            <li>Restrict sliding-window attention for subsequent frames to these retained keys.</li>
+          </ol>
+          <p>
+            Sparsification applies only to <i>attention during encoding</i>; full keys and values for every frame are still written to the KV-cache for retrieval and QA.
+          </p>
+        </div>
+        <div class="fig-box aks kvd">
+          <div class="ctrls">
+            <div class="seg" role="group" aria-label="Step" id="aksSeg">
+              <button data-s="1" aria-pressed="true">1. Compare</button>
+              <button data-s="2" aria-pressed="false">2. Score</button>
+              <button data-s="3" aria-pressed="false">3. Keep</button>
+              <button data-s="4" aria-pressed="false">4. Attend</button>
+            </div>
+            <button class="replay-btn" id="aksReplay"><i class="fas fa-rotate-right"></i>Replay</button>
+          </div>
+          <svg id="aksSvg" viewBox="0 0 560 472" role="img" aria-label="Animated schematic of Adaptive Key Selection"></svg>
+          <div>
+            <p class="kvstep" data-s="1"><strong>1. Compare:</strong> Each patch key in frame <i>K</i><sub>t</sub> is compared against the same spatial location in <i>K</i><sub>t&minus;1</sub>.</p>
+            <p class="kvstep" data-s="2"><strong>2. Score:</strong> Static background patches have cosine similarity near 1, whereas moving or changing regions have lower similarity.</p>
+            <p class="kvstep" data-s="3"><strong>3. Keep:</strong> AKS retains the <i>k</i> least similar keys per frame and drops redundant background keys from the active window.</p>
+            <p class="kvstep" data-s="4"><strong>4. Attend:</strong> Frame <i>t</i>+1 attends only to retained window keys (12 of 48 here; the first frame uses a uniform dilated sample), while full K/V states are cached.</p>
+          </div>
+          <p class="fig-note">Toy 4&times;4 grid with k&nbsp;=&nbsp;4. With Qwen2.5-VL-7B (~256 tokens/frame), AKS retains ~16 keys per frame (~16&times; window compression).</p>
+        </div>
+      </div>
+
+      <div class="content has-text-justified" style="margin-top: 50px;">
+        <h3 class="title is-4">Retrieval Ensemble</h3>
+        <p>
+          <strong>Fusing Internal and External Signals Stabilizes Retrieval.</strong> Internal KV features capture multi-frame context from the LLM but can miss fine-grained visual attributes, whereas standalone vision&ndash;language encoders (<a href="https://arxiv.org/abs/2504.13181" target="_blank" rel="noopener noreferrer">PE-Core</a>) provide strong frame-level alignment without temporal context. We combine each layer's internal ranking with external retrieval rankings using Reciprocal Rank Fusion (RRF):
+        </p>
+        <div class="formula">RRF(<i>f</i>) = &sum;<sub><i>r</i> &isin; <i>R</i></sub> 1 / (<i>k</i> + <i>r</i>(<i>f</i>))</div>
+        <p>
+          Combining ranks rather than raw cosine scores avoids scale mismatches between internal LLM keys and external embeddings, allowing strong external matches to compensate when individual layers fail to localize the target segment.
+        </p>
+      </div>
+
+      <div class="fig-box strip" style="max-width: 840px; margin: 0 auto;">
+        <div class="ctrls">
+          <span>Layer:</span>
+          <div class="seg" role="group" aria-label="Layer" id="rrfSeg"></div>
+        </div>
+        <svg id="rrfSvg" viewBox="0 0 760 224" role="img" aria-label="Frames retrieved by the internal, external and fused rankings for one question"></svg>
+        <div class="thumbs">
+          <h4>Ground-truth clue frames (recovered after fusion)</h4>
+          <div class="row" id="rrfGood"></div>
+        </div>
+        <p class="fig-note">Qwen2.5-VL-7B + AKS on CG-Bench with PE-Core external retrieval and RRF (k&nbsp;=&nbsp;60; 4&nbsp;s per frame).</p>
+      </div>
+
+      <p class="content has-text-justified" style="margin-top: 0.9rem;">
+        Each tick above marks one of the 64 retrieved frames (out of 241 total) on a CG-Bench example, and the green band indicates the 11 ground-truth clue frames. In early layers where internal KV retrieval misses the segment, RRF recovers the clue frames.
       </p>
     </div>
-</section>
-
-  <br>
+  </section>
 
   <!-- Quantitative Results -->
   <section class="section">
     <div class="container is-max-desktop">
       <h2 class="title is-3 has-text-centered">Quantitative Results</h2>
 
-      <div class="has-text-centered">
-        <img src="./static/images/main_results_bars_poster.png" alt="MemStream vs ReKV on CG-Bench and LVBench across three Video-LLMs" style="width: 75%;" />
+      <div class="res-tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="t-main">Main Results</button>
+        <button role="tab" aria-selected="false" data-tab="t-recall">Layer-wise Recall</button>
+        <button role="tab" aria-selected="false" data-tab="t-scale">Token Scaling</button>
+        <button role="tab" aria-selected="false" data-tab="t-abl">Ablations</button>
       </div>
-      <br>
-      <p class="content has-text-justified">
-        MemStream consistently improves over ReKV across Video-LLMs (LLaVA-OV-7B, InternVL3-8B, Qwen2.5-VL-7B) on both CG-Bench and LVBench,
-        with gains of up to <strong>+8.0% on CG-Bench</strong> and <strong>+8.5% on LVBench</strong>.
-      </p>
 
-      <br>
-      <div class="has-text-centered">
-        <img src="./static/images/layer_wise_recall_poster.png" alt="Mean layer-wise recall for Full SWA, AKS, and AKS + Retrieval Ensemble" style="width: 75%;" />
+      <div class="tabpane" id="t-main" role="tabpanel">
+        <div class="has-text-centered">
+          <img class="plot" src="./static/images/main_results_qwen3_web.png" alt="MemStream vs ReKV on CG-Bench and LVBench across four Video-LLMs including Qwen3-VL-8B" />
+        </div>
+        <p class="content has-text-justified" style="margin-top: 0.9rem;">
+          MemStream consistently improves over ReKV across all four Video-LLMs (LLaVA-OV-7B, InternVL3-8B, Qwen2.5-VL-7B, and Qwen3-VL-8B) on CG-Bench and LVBench, gaining +8.0% / +8.5% on Qwen2.5-VL-7B and +1.9% / +4.2% on Qwen3-VL-8B (reaching 54.8% on CG-Bench and 55.7% on LVBench).
+        </p>
       </div>
-      <br>
-      <p class="content has-text-justified">
-        AKS and the retrieval ensemble <strong>substantially raise layer-wise recall</strong>: averaged over layers, recall improves from 0.16 (full sliding-window attention)
-        to 0.29 with AKS and 0.52 with AKS + retrieval ensemble.
-      </p>
 
-      <br>
-      <div class="has-text-centered">
-        <img src="./static/images/token_scaling_poster.png" alt="Accuracy as tokens per frame increase from 256 to 768" style="width: 75%;" />
+      <div class="tabpane" id="t-recall" role="tabpanel" hidden>
+        <div class="fig-box">
+          <div class="ctrls">
+            <label><input type="checkbox" data-s="0" checked> Full SWA</label>
+            <label><input type="checkbox" data-s="1" checked> AKS</label>
+            <label><input type="checkbox" data-s="2" checked> AKS + Retrieval Ensemble</label>
+          </div>
+          <div class="chartbox"><canvas id="recallChart" aria-label="Mean recall per layer"></canvas></div>
+        </div>
+        <p class="content has-text-justified" style="margin-top: 0.9rem;">
+          Averaged across all 28 layers on CG-Bench, clue-frame recall improves from 0.16 with full sliding-window attention to 0.29 with AKS and 0.52 with AKS + retrieval ensemble.
+        </p>
       </div>
-      <br>
-      <p class="content has-text-justified">
-        As tokens per frame increase from 256 to 768, AKS remains above full encoding at every budget on both benchmarks,
-        enabling scaling to <strong>3&times; higher token budgets</strong>.
-      </p>
 
-      <br>
-      <div class="has-text-centered">
-        <img src="./static/images/component_breakdown_web.png" alt="Breakdown of performance gains on Qwen2.5-VL-7B across CG-Bench, LVBench, and VideoMME" style="width: 100%;" />
+      <div class="tabpane" id="t-scale" role="tabpanel" hidden>
+        <div class="has-text-centered">
+          <img class="plot" src="./static/images/token_scaling_web.png" alt="Accuracy as tokens per frame increase from 256 to 768" />
+        </div>
+        <p class="content has-text-justified" style="margin-top: 0.9rem;">
+          As tokens per frame increase from 256 to 768, AKS outperforms full sliding-window encoding at every budget on both benchmarks. Keeping the number of retained keys roughly fixed (&sim;25&times; compression at higher budgets, dashed) maintains accuracy up to 3&times; higher token budgets.
+        </p>
       </div>
-      <br>
-      <p class="content has-text-justified">
-        Breakdown of gains on Qwen2.5-VL-7B (Int. = internal KV-cache retrieval, Ext. = external retrieval, Ens. = our retrieval ensemble).
-        AKS and external retrieval each independently improve over full sliding-window attention; replacing full attention with AKS alone
-        adds <strong>+5.5%</strong> on CG-Bench and <strong>+4.1%</strong> on LVBench.
-        Combining AKS with our retrieval ensemble achieves the best results on CG-Bench and LVBench, while AKS with internal retrieval is best on VideoMME.
-      </p>
+
+      <div class="tabpane" id="t-abl" role="tabpanel" hidden>
+        <div class="has-text-centered">
+          <img class="plot" style="width: 100%;" src="./static/images/component_breakdown_web.png" alt="Breakdown of performance gains on Qwen2.5-VL-7B across CG-Bench, LVBench, and VideoMME" />
+        </div>
+        <p class="content has-text-justified" style="margin-top: 0.9rem;">
+          Component breakdown on Qwen2.5-VL-7B (Int. = internal KV retrieval, Ext. = external retrieval, Ens. = retrieval ensemble). Replacing dense attention with AKS alone adds +5.5% on CG-Bench and +4.1% on LVBench, while combining AKS with our retrieval ensemble achieves the best results on CG-Bench and LVBench (AKS + internal retrieval is best on VideoMME).
+        </p>
+      </div>
     </div>
   </section>
-
-  <br>
 
   <!-- Qualitative Results -->
   <section class="section">
     <div class="container is-max-desktop">
       <h2 class="title is-3 has-text-centered">Qualitative Results</h2>
-      <div class="has-text-centered">
-        <img src="./static/images/qualit_fig_expanded.png" alt="Qualitative Results" style="width: 100%;" />
+
+      <div class="stepper" id="qual">
+        <div class="fig-box">
+          <div class="slide on"><img src="./static/images/v2/qual_1.png" alt="Example 1: Buick GL8 question" style="width: 100%;"><div class="tl" data-id="QCML8bNCePk_q3"></div></div>
+          <div class="slide"><img src="./static/images/v2/qual_3.png" alt="Example 2: pumpkin question" style="width: 100%;"><div class="tl" data-id="BV1s94y1G7RD_q7"></div></div>
+          <div class="slide"><img src="./static/images/v2/qual_4.png" alt="Example 3: cucumbers question" style="width: 100%;"><div class="tl" data-id="BV1cF411o72x_q0"></div></div>
+        </div>
+        <div class="nav2">
+          <button id="qPrev" aria-label="Previous example">&larr;</button>
+          <div class="dots" id="qDots"></div>
+          <button id="qNext" aria-label="Next example">&rarr;</button>
+        </div>
       </div>
-      <br>
-      <p class="content has-text-justified">
-        We plot examples of representative retrievals for different videos on the CG-Bench dataset. 
-        Notably, we observe that ReKV generally retrieves from later parts of the video, while MemStream is able to identify relevant segments found earlier or in the middle of the video.
+
+      <p class="content has-text-justified" style="margin-top: 0.9rem;">
+        Representative retrievals on CG-Bench (showing the 64 most frequently retrieved frames across all 28 layers). ReKV tends to retrieve from later parts of the video, whereas MemStream identifies relevant segments earlier or in the middle of the stream.
       </p>
     </div>
   </section>
 
-  <br>
+  <!-- BibTeX -->
+  <section class="section" id="bibtex">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3 has-text-centered">BibTeX</h2>
+      <div class="bibwrap">
+        <pre><code id="bibText">@inproceedings{agarwal2026going,
+  title={Going Down Memory Lane: Scaling Tokens for Video Stream Understanding with Dynamic KV-Cache Memory},
+  author={Agarwal, Vatsal and Suri, Saksham and Gwilliam, Matthew and Kumar, Pulkit and Shrivastava, Abhinav},
+  booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+  year={2026}
+}</code></pre>
+        <button class="copy-btn" id="bibCopy"><i class="far fa-copy"></i> Copy</button>
+      </div>
+    </div>
+  </section>
 
   <footer class="footer">
     <div class="container">
-      <div class="content has-text-centered">
-      </div>
       <div class="columns is-centered">
         <div class="column is-8">
           <div class="content">
             <p class="has-text-centered">
-              <!-- This website is licensed under a <a rel="license"
-                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
-                Commons Attribution-ShareAlike 4.0 International License</a>. -->
-              The source code of this webpage is based on the <a
-                href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project webpage.
+              The source code of this webpage is based on the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project webpage.
             </p>
-            <p>
-
           </div>
         </div>
       </div>
     </div>
   </footer>
+
+  <script>
+  (() => {
+    const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (t, a = {}, p) => {
+      const e = document.createElementNS(NS, t);
+      for (const k in a) e.setAttribute(k, a[k]);
+      if (p) p.appendChild(e);
+      return e;
+    };
+
+    function segGroup(id, cb) {
+      const g = document.getElementById(id);
+      const btns = () => [...g.querySelectorAll('button')];
+      const sync = () => {
+        const b = btns();
+        const on = b.find(x => x.getAttribute('aria-pressed') === 'true') || b[0];
+        b.forEach(x => x.tabIndex = x === on ? 0 : -1);
+      };
+      const pick = b => {
+        btns().forEach(x => x.setAttribute('aria-pressed', x === b));
+        sync();
+        cb(b.dataset);
+      };
+      g.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        pick(b);
+      });
+      g.addEventListener('keydown', e => {
+        const b = btns(), i = b.indexOf(document.activeElement);
+        if (i < 0) return;
+        const n = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: b.length - 1 }[e.key];
+        if (n === undefined) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const t = b[(n + b.length) % b.length];
+        t.focus();
+        pick(t);
+      });
+      new MutationObserver(sync).observe(g, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'], childList: true });
+      sync();
+    }
+
+    /* ---- pixelation demo ---- */
+    const pc = document.getElementById('pixCanvas'), px = pc.getContext('2d');
+    const frame = new Image();
+    frame.src = './static/images/v2/pizza_frame.jpg';
+    const off = document.createElement('canvas');
+    function drawPix(n) {
+      if (!frame.complete) return;
+      const ar = frame.width / frame.height;
+      const gw = Math.max(1, Math.round(Math.sqrt(n * ar))), gh = Math.max(1, Math.round(n / gw));
+      off.width = gw;
+      off.height = gh;
+      const o = off.getContext('2d');
+      o.imageSmoothingEnabled = true;
+      o.imageSmoothingQuality = 'high';
+      o.drawImage(frame, 0, 0, gw, gh);
+      px.imageSmoothingEnabled = false;
+      px.drawImage(off, 0, 0, gw, gh, 0, 0, pc.width, pc.height);
+      document.getElementById('pixRead').textContent = `${n} tokens per frame (${gw} × ${gh})`;
+      document.getElementById('pixCapN').textContent = `${n} tokens`;
+    }
+    frame.onload = () => drawPix(64);
+    segGroup('pixSeg', d => drawPix(+d.n));
+
+    /* ---- KV-cache memory diagram ---- */
+    (() => {
+      const sv = document.getElementById('kvSvg');
+      const SERIF = '"DejaVu Serif", Georgia, serif';
+      const N = 5, FW = 96, FH = 72, FY = 44, WIN = 2;
+      const FX = [34, 142, 250, 400, 508];
+      const C = {
+        llm: '#cfe0fa', llmS: '#5d7fc4', kv: '#efebfc', kvS: '#7b68c6',
+        pill: '#c9b8f3', pillS: '#5a48a8', grey: '#eeeeee', greyS: '#6b6b6b',
+        q: '#f6cfe6', qS: '#8a8a8a', green: '#3f9e4b', blue: '#2f6fd1', ink: '#1c1c1e', mute: '#555'
+      };
+      const defs = el('defs', {}, sv);
+      const arrow = (id, c) => {
+        const m = el('marker', { id, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 6.5, markerHeight: 6.5, orient: 'auto-start-reverse' }, defs);
+        el('path', { d: 'M0,0 L10,5 L0,10 z', fill: c }, m);
+      };
+      arrow('kA', '#111');
+      arrow('kG', C.green);
+      const T = (x, y, s, o = {}) => {
+        const t = el('text', Object.assign({ x, y, 'font-size': 15, 'font-family': SERIF, fill: C.ink }, o), sv);
+        t.textContent = s;
+        return t;
+      };
+      const fade = e => { e.classList.add('flow'); return e; };
+
+      T(34, 26, 'Video Stream', { 'font-size': 16 });
+      el('rect', { x: 24, y: FY + FH / 2 - 11, width: 600, height: 22, fill: '#d9d9d9', stroke: '#8c8c8c', 'stroke-width': 1.2 }, sv);
+      el('polygon', { points: `624,${FY + FH / 2 - 24} 652,${FY + FH / 2} 624,${FY + FH / 2 + 24}`, fill: '#d9d9d9', stroke: '#8c8c8c', 'stroke-width': 1.2 }, sv);
+      [0, 1, 2].forEach(k => el('circle', { cx: 362 + k * 9, cy: FY + FH / 2, r: 3, fill: '#333' }, sv));
+      const win = fade(el('rect', { x: 0, y: FY - 7, width: 0, height: FH + 14, rx: 4, fill: 'none', stroke: C.blue, 'stroke-width': 2.2, 'stroke-dasharray': '7 5' }, sv));
+      const frames = FX.map((x, i) => {
+        const g = fade(el('g', {}, sv));
+        el('image', { href: `./static/images/v2/kvframe_${i + 1}.jpg`, x, y: FY, width: FW, height: FH, preserveAspectRatio: 'xMidYMid slice' }, g);
+        el('rect', { x, y: FY, width: FW, height: FH, fill: 'none', stroke: '#333', 'stroke-width': 1 }, g);
+        return g;
+      });
+      const clueBox = FX.slice(0, 2);
+      const clueR = fade(el('rect', { x: clueBox[0] - 6, y: FY - 7, width: clueBox[1] + FW - clueBox[0] + 12, height: FH + 14, rx: 6, fill: 'none', stroke: C.green, 'stroke-width': 2.6, 'stroke-dasharray': '7 5', opacity: 0 }, sv));
+
+      const LY = 150, LH = 54;
+      el('rect', { x: 24, y: LY, width: 600, height: LH, rx: 10, fill: C.llm, stroke: C.llmS, 'stroke-width': 1.4 }, sv);
+      T(610, LY + 35, 'Video Large Language Model', { 'text-anchor': 'end', 'font-size': 16 });
+      const swa = fade(T(40, LY + 35, 'sliding-window attention', { 'font-size': 13.5, fill: C.mute, 'font-style': 'italic' }));
+      const kvArrow = fade(el('line', { x1: 0, y1: FY + FH + 8, x2: 0, y2: LY - 4, stroke: '#111', 'stroke-width': 2, 'marker-end': 'url(#kA)' }, sv));
+      const kvLbl = fade(T(0, (FY + FH + LY) / 2 + 9, 'K/V', { 'font-size': 14 }));
+
+      const MX = 676, MY = 24, MW = 222, MH = 294, RY = 72, RH = 46;
+      el('rect', { x: MX, y: MY, width: MW, height: MH, rx: 12, fill: C.kv, stroke: '#3c3c3c', 'stroke-width': 1.2 }, sv);
+      T(MX + MW / 2, MY + 30, 'KV-Cache Memory', { 'text-anchor': 'middle', 'font-size': 17 });
+      const store = fade(el('path', { d: `M 624 ${LY + LH / 2} C 650 ${LY + LH / 2}, 650 ${LY + LH / 2}, ${MX - 4} ${LY + LH / 2}`, fill: 'none', stroke: '#111', 'stroke-width': 2, 'marker-end': 'url(#kA)' }, sv));
+      const rows = FX.map((_, i) => {
+        const y = RY + i * RH, g = fade(el('g', { opacity: 0 }, sv));
+        el('rect', { x: MX + 20, y: y + 4, width: 24, height: 38, rx: 9, fill: C.pill, stroke: C.pillS, 'stroke-width': 1.2 }, g);
+        el('rect', { x: MX + 52, y: y + 4, width: 24, height: 38, rx: 9, fill: C.pill, stroke: C.pillS, 'stroke-width': 1.2 }, g);
+        el('line', { x1: MX + 106, y1: y + 23, x2: MX + 84, y2: y + 23, stroke: '#111', 'stroke-width': 1.8, 'marker-end': 'url(#kA)' }, g);
+        el('image', { href: `./static/images/v2/kvframe_${i + 1}.jpg`, x: MX + 112, y: y + 5, width: 48, height: 36, preserveAspectRatio: 'xMidYMid slice' }, g);
+        el('rect', { x: MX + 112, y: y + 5, width: 48, height: 36, rx: 4, fill: 'none', stroke: C.greyS, 'stroke-width': 1.2 }, g);
+        const fl = el('text', { x: MX + 172, y: y + 29, 'font-size': 16, 'font-family': SERIF, 'font-style': 'italic', fill: C.ink }, g);
+        fl.textContent = 'f';
+        const sb = el('tspan', { 'font-size': 11, dy: 4 }, fl);
+        sb.textContent = i + 1;
+        return g;
+      });
+      const grp = fade(el('rect', { x: MX + 12, y: RY - 2, width: MW - 24, height: 2 * RH + 2, rx: 8, fill: 'none', stroke: C.green, 'stroke-width': 2.6, 'stroke-dasharray': '7 5', opacity: 0 }, sv));
+
+      const qg = fade(el('g', { opacity: 0 }, sv));
+      const qt = el('text', { x: 34, y: 238, 'font-size': 15, 'font-family': SERIF, fill: C.ink }, qg);
+      const qb = el('tspan', { 'font-weight': 700 }, qt); qb.textContent = 'Question: ';
+      const qr = el('tspan', {}, qt); qr.textContent = 'What vegetable was beside the door?';
+      [0, 1, 2].forEach(k => el('rect', { x: 40 + k * 38, y: 266, width: 30, height: 30, fill: C.q, stroke: C.qS, 'stroke-width': 1.2 }, qg));
+      const ql = el('text', { x: 83, y: 318, 'font-size': 14, 'font-family': SERIF, 'text-anchor': 'middle', fill: C.ink }, qg); ql.textContent = 'Query';
+      el('line', { x1: 160, y1: 281, x2: 204, y2: 281, stroke: '#111', 'stroke-width': 2, 'marker-end': 'url(#kA)' }, qg);
+      const rg = fade(el('g', { opacity: 0 }, sv));
+      el('rect', { x: 210, y: 250, width: 250, height: 62, rx: 10, fill: 'none', stroke: '#111', 'stroke-width': 1.6, 'stroke-dasharray': '3 4' }, rg);
+      el('rect', { x: 218, y: 256, width: 234, height: 50, rx: 8, fill: '#f3f3f3', stroke: '#555', 'stroke-width': 1 }, rg);
+      ['1', '2', null, 'T'].forEach((s, k) => {
+        const x = 228 + k * 56;
+        if (s === null) { [0, 1, 2].forEach(d => el('circle', { cx: x + 10 + d * 10, cy: 274, r: 2.6, fill: '#222' }, rg)); return; }
+        el('rect', { x, y: 261, width: 32, height: 26, rx: 6, fill: '#dcdcdc', stroke: '#555', 'stroke-width': 1 }, rg);
+        const t = el('text', { x: x + 16, y: 279, 'text-anchor': 'middle', 'font-size': 15, 'font-family': SERIF, 'font-style': 'italic', fill: C.ink }, rg); t.textContent = 'f';
+        const sb = el('tspan', { 'font-size': 10, dy: 4 }, t); sb.textContent = s;
+      });
+      const rl = el('text', { x: 335, y: 302, 'font-size': 12.5, 'font-family': SERIF, 'text-anchor': 'middle', fill: C.ink }, rg); rl.textContent = 'Repres. Vectors';
+      const lk = el('text', { x: 335, y: 332, 'font-size': 14, 'font-family': SERIF, 'text-anchor': 'middle', fill: C.ink }, rg); lk.textContent = 'Lookup';
+      const topk = fade(el('path', { d: `M 462 280 C 560 280, 600 ${RY + RH}, ${MX + 8} ${RY + RH}`, fill: 'none', stroke: C.green, 'stroke-width': 2.4, 'marker-end': 'url(#kG)', opacity: 0 }, sv));
+      const topkL = fade(T(540, 300, 'top-k', { 'font-size': 14, fill: C.green, 'font-weight': 700, opacity: 0 }));
+      const back = fade(el('path', { d: `M ${MX + 8} ${RY + 30} C 640 ${RY + 30}, 600 120, 520 ${LY - 4}`, fill: 'none', stroke: C.green, 'stroke-width': 2.4, 'marker-end': 'url(#kG)', opacity: 0 }, sv));
+      const ans = fade(el('g', { opacity: 0 }, sv));
+      el('rect', { x: 36, y: LY + 9, width: 236, height: 38, rx: 8, fill: '#e3f3e6', stroke: C.green, 'stroke-width': 1.8 }, ans);
+      const at = el('text', { x: 144, y: LY + 34, 'font-size': 17, 'font-family': SERIF, 'text-anchor': 'middle', fill: C.ink }, ans);
+      const ab = el('tspan', { 'font-weight': 700 }, at); ab.textContent = 'Answer: ';
+      const av = el('tspan', { 'font-weight': 700, fill: '#1f6b2d' }, at); av.textContent = 'Pumpkin';
+      el('path', { d: 'M13.58 1.21Q13.58 2.21 12.67 3.16L12.58 3.25L7.3 8.81Q5.62 10.57 4.44 11.54Q3.26 12.5 2.77 12.5Q2.26 12.5 1.5 12.02Q0.74 11.54 0.52 11.02Q0.33 10.6 0.17 9.22Q0 7.83 0 6.22Q0 5.34 0.73 4.59Q1.47 3.85 2.35 3.85Q3.2 3.85 3.36 5.39Q3.38 5.57 3.39 5.66Q3.52 6.84 3.7 7.31Q3.88 7.78 4.19 7.78Q4.32 7.78 4.67 7.5Q5.02 7.23 5.5 6.75L10.92 1.38Q11.6 0.7 12.14 0.35Q12.68 0 13.05 0Q13.34 0 13.46 0.21Q13.58 0.43 13.58 0.93Z', fill: C.green, transform: `translate(231, ${LY + 21}) scale(1.12)` }, ans);
+
+      const show = (e, on) => e.style.opacity = on ? 1 : 0;
+      function setEnc(t) {
+        frames.forEach((g, i) => g.style.opacity = i <= t ? 1 : 0.18);
+        rows.forEach((g, i) => show(g, i <= t));
+        [win, kvArrow, kvLbl, swa, store].forEach(e => show(e, t >= 0));
+        if (t < 0) return;
+        const lo = Math.max(0, t - WIN);
+        win.setAttribute('x', FX[lo] - 7);
+        win.setAttribute('width', FX[t] + FW - FX[lo] + 14);
+        const x = FX[t] + FW / 2;
+        kvArrow.setAttribute('x1', x);
+        kvArrow.setAttribute('x2', x);
+        kvLbl.setAttribute('x', x + 8);
+      }
+      function setRet(p) {
+        qg.style.opacity = p >= 1 ? 1 : 0.14;
+        rg.style.opacity = p >= 2 ? 1 : 0.14;
+        [topk, topkL, grp, clueR].forEach(e => show(e, p >= 3));
+        [back, ans].forEach(e => show(e, p >= 4));
+      }
+      let timers = [];
+      const clear = () => { timers.forEach(clearTimeout); timers = []; };
+      const steps = sv.closest('.kvd').querySelectorAll('.kvstep');
+      const mark = s => {
+        steps.forEach(p => p.classList.toggle('on', p.dataset.s === s));
+        document.querySelectorAll('#kvSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+      };
+      function playEnc(thenRet) {
+        clear(); mark('enc'); setRet(0);
+        if (reduce) { setEnc(N - 1); if (thenRet) playRet(); return; }
+        setEnc(-1);
+        for (let t = 0; t < N; t++) timers.push(setTimeout(() => setEnc(t), 300 + t * 900));
+        if (thenRet) timers.push(setTimeout(playRet, 300 + N * 900 + 700));
+      }
+      function playRet() {
+        clear(); mark('ret'); setEnc(N - 1);
+        win.style.opacity = 0;
+        [kvArrow, kvLbl].forEach(e => e.style.opacity = 0.12);
+        swa.style.opacity = 0;
+        if (reduce) { setRet(4); return; }
+        setRet(0);
+        [[1, 200], [2, 1000], [3, 1900], [4, 2800]].forEach(([p, d]) => timers.push(setTimeout(() => setRet(p), d)));
+      }
+      setEnc(-1); setRet(0); mark('enc');
+      new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) playEnc(true); else clear(); }), { threshold: 0.45 }).observe(sv);
+      segGroup('kvSeg', d => d.s === 'enc' ? playEnc(false) : playRet());
+      document.getElementById('kvReplay').onclick = () => playEnc(true);
+    })();
+
+    /* ---- accuracy vs tokens per frame ---- */
+    const TW = {
+      lv: { uni: [37.25, 39.19, 41.51], rekv: [37.06, 36.60, 37.96], y: [35, 43], step: 2 },
+      cg: { uni: [34.27, 37.02, 38.43], rekv: [35.23, 37.00, 37.45], y: [33, 40], step: 1 }
+    };
+    const tsv = document.getElementById('twistChart');
+    function drawTwist(b) {
+      tsv.innerHTML = '';
+      const W = 520, H = 232, L = 40, R = 150, T = 12, B = 38, d = TW[b];
+      const X = i => L + i * (W - L - R) / 2, Y = v => T + (1 - (v - d.y[0]) / (d.y[1] - d.y[0])) * (H - T - B);
+      const cu = css('--ink3'), cr = css('--rekv-deep');
+      for (let v = d.y[0]; v <= d.y[1]; v += d.step) {
+        el('line', { class: 'gd', x1: L, x2: W - R + 8, y1: Y(v), y2: Y(v) }, tsv);
+        el('text', { x: L - 10, y: Y(v) + 4, 'text-anchor': 'end' }, tsv).textContent = v;
+      }
+      [64, 128, 256].forEach((x, i) => el('text', { x: X(i), y: H - 20, 'text-anchor': 'middle', style: 'font-weight:600' }, tsv).textContent = x);
+      el('text', { x: (L + W - R) / 2, y: H - 2, 'text-anchor': 'middle' }, tsv).textContent = 'Tokens per frame';
+      const band = d.uni.map((v, i) => `${X(i)},${Y(v)}`).concat(d.rekv.map((v, i) => `${X(i)},${Y(v)}`).reverse()).join(' ');
+      el('polygon', { points: band, fill: cr, opacity: 0.1 }, tsv);
+      const lines = [['uni', cu, 'Uniform sampling'], ['rekv', cr, 'Uniform retrieval']].map(([k, c, name]) => {
+        const ln = el('polyline', { class: 'ln', points: d[k].map((v, i) => `${X(i)},${Y(v)}`).join(' '), stroke: c, 'stroke-width': 3.5 }, tsv);
+        d[k].forEach((v, i) => {
+          const pt = el('circle', { cx: X(i), cy: Y(v), r: 5, fill: '#fff', stroke: c, 'stroke-width': 2.5 }, tsv);
+          el('title', {}, pt).textContent = `${name}, ${[64, 128, 256][i]} tokens: ${v.toFixed(1)}%`;
+        });
+        return { ln, c, name, v: d[k][2] };
+      });
+      let yu = Y(lines[0].v), yr = Y(lines[1].v);
+      if (yr - yu < 34) { const m = (yu + yr) / 2; yu = m - 17; yr = m + 17; }
+      [[lines[0], yu], [lines[1], yr]].forEach(([o, y]) => {
+        el('text', { x: X(2) + 14, y: y - 2, style: `font-weight:700;font-size:15px;fill:${o.c}` }, tsv).textContent = o.name;
+        el('text', { x: X(2) + 14, y: y + 14, style: `font-size:15px;fill:${o.c}` }, tsv).textContent = o.v.toFixed(1) + '%';
+      });
+      const gap = d.uni[2] - d.rekv[2];
+      const gx = X(1.82), gy = (Y(d.uni[1] + 0.82 * (d.uni[2] - d.uni[1])) + Y(d.rekv[1] + 0.82 * (d.rekv[2] - d.rekv[1]))) / 2;
+      el('text', { x: gx, y: gy + 4, 'text-anchor': 'middle', style: `font-weight:700;font-size:16px;fill:${cr}` }, tsv).textContent = '\u2212' + (Math.round((gap + 1e-9) * 10) / 10).toFixed(1);
+    }
+    drawTwist('lv');
+    segGroup('twistSeg', d => drawTwist(d.b));
+
+    /* ---- recall vs tokens per frame ---- */
+    fetch('./static/data/recall_vs_tpf.json').then(r => r.json()).then(d => {
+      const sv = document.getElementById('recallTpf');
+      const W = 520, H = 212, L = 44, R = 120, T = 12, B = 38, y0 = 10, y1 = 32;
+      const X = i => L + i * (W - L - R) / 3, Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+      for (let v = y0; v <= y1; v += 5) {
+        el('line', { class: 'gd', x1: L, x2: W - R + 6, y1: Y(v), y2: Y(v) }, sv);
+        el('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' }, sv).textContent = v + '%';
+      }
+      d.tpf.forEach((t, i) => el('text', { x: X(i), y: H - 20, 'text-anchor': 'middle', style: 'font-weight:600' }, sv).textContent = t);
+      el('text', { x: (L + W - R) / 2, y: H - 2, 'text-anchor': 'middle' }, sv).textContent = 'Tokens per frame';
+      const cats = Object.entries(d.recall), mean = d.tpf.map((_, i) => cats.reduce((a, [, v]) => a + v[i], 0) / cats.length);
+      cats.forEach(([name, v]) => {
+        const ln = el('polyline', { class: 'ln', points: v.map((x, i) => `${X(i)},${Y(x)}`).join(' '), stroke: '#b9c2d6', 'stroke-width': 1.6 }, sv);
+        el('title', {}, ln).textContent = name;
+      });
+      el('polyline', { class: 'ln', points: mean.map((x, i) => `${X(i)},${Y(x)}`).join(' '), stroke: css('--rekv-deep'), 'stroke-width': 3.5 }, sv);
+      mean.forEach((x, i) => {
+        const c = el('circle', { cx: X(i), cy: Y(x), r: 5, fill: '#fff', stroke: css('--rekv-deep'), 'stroke-width': 2.5 }, sv);
+        el('title', {}, c).textContent = `Mean recall at ${d.tpf[i]} tokens: ${x.toFixed(1)}%`;
+      });
+      el('text', { x: X(3) + 12, y: Y(mean[3]) + 4, style: `font-weight:700;fill:${css('--rekv-deep')}` }, sv).textContent = 'Mean ' + mean[3].toFixed(1) + '%';
+      el('text', { x: X(0) + 10, y: Y(mean[0]) - 10, style: `font-weight:700;fill:${css('--rekv-deep')}` }, sv).textContent = mean[0].toFixed(1) + '%';
+      el('text', { x: X(3) + 12, y: Y(d.recall['Text Perception'][3]) + 4, style: 'fill:#8f9ab3;font-size:12px' }, sv).textContent = 'per category';
+    });
+
+    /* ---- query-frame similarity explorer ---- */
+    const ssv = document.getElementById('simChart');
+    let CASES = null, SIM = null;
+    function drawSim() {
+      if (!SIM) return;
+      ssv.innerHTML = '';
+      const layer = document.getElementById('simLayer').value;
+      const W = 520, H = 390, L = 52, R = 12, T = 12, B = 90, n = SIM.n;
+      const X = i => L + i * (W - L - R) / (n - 1), Y = v => T + (1 - v) * (H - T - B);
+      const PB = H - B;
+      const band = (y, h) => SIM.clue.forEach(([a, b]) => el('rect', { x: X(a) - 1, y, width: Math.max(3, X(b) - X(a) + 2), height: h, fill: css('--clue-wash') }, ssv));
+      band(T, PB - T);
+      [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(v => {
+        el('line', { class: 'gd', x1: L, x2: W - R, y1: Y(v), y2: Y(v) }, ssv);
+        el('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, ssv).textContent = v.toFixed(1);
+      });
+      el('text', { x: 12, y: (T + PB) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + PB) / 2})` }, ssv).textContent = 'Normalized similarity';
+      const step = n > 300 ? 100 : 50;
+      for (let v = 0; v < n; v += step) el('text', { x: X(v), y: PB + 18, 'text-anchor': 'middle' }, ssv).textContent = v;
+      el('text', { x: (L + W) / 2, y: PB + 36, 'text-anchor': 'middle' }, ssv).textContent = 'Frame index';
+      el('text', { x: L, y: PB + 58, style: 'font-size:12px;font-weight:600;fill:' + css('--ink2') }, ssv).textContent = 'Top-8 retrieved frames';
+      band(PB + 64, 24);
+      [['64', css('--ms'), 'sim64'], ['256', css('--rekv-deep'), 'sim256']].forEach(([t, c, id]) => {
+        if (!document.getElementById(id).checked) return;
+        const sdat = SIM.tpf[t][layer];
+        el('polyline', { class: 'ln', points: sdat.map((v, i) => `${X(i)},${Y(v)}`).join(' '), stroke: c, style: 'stroke-width:1.9px', opacity: 0.95 }, ssv);
+        const top = sdat.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 8).map(o => o[1]);
+        const ry = t === '64' ? PB + 70 : PB + 82;
+        top.forEach(i => {
+          el('circle', { cx: X(i), cy: Y(sdat[i]), r: 3.6, fill: c, stroke: '#fff', 'stroke-width': 1 }, ssv);
+          el('rect', { x: X(i) - 2, y: ry - 5, width: 4, height: 10, rx: 1, fill: c }, ssv);
+        });
+      });
+      document.getElementById('simLayerRead').textContent = layer;
+      document.getElementById('heat64').src = `./static/images/v2/selfsim/${SIM.id}/L${layer}_64.png`;
+      document.getElementById('heat256').src = `./static/images/v2/selfsim/${SIM.id}/L${layer}_256.png`;
+    }
+    function setCase(k) {
+      SIM = CASES[k];
+      document.getElementById('simLayer').value = SIM.layer;
+      const clueTxt = SIM.clue.map(([a, b]) => a === b ? a : a + '–' + b).join(', ');
+      document.getElementById('simInfo').innerHTML = `<b>Question:</b> ${SIM.question}<br><b>Answer:</b> ${SIM.answer}<br><b>Clue frames:</b> ${clueTxt} of ${SIM.n} (${SIM.category})`;
+      drawSim();
+    }
+    fetch('./static/data/v2/temporal_bias.json').then(r => r.json()).then(d => {
+      CASES = d;
+      const g = document.getElementById('simCase');
+      d.forEach((c, k) => {
+        const b = document.createElement('button');
+        b.textContent = c.label;
+        b.dataset.k = k;
+        b.setAttribute('aria-pressed', k === 0);
+        g.appendChild(b);
+      });
+      segGroup('simCase', ds => setCase(+ds.k));
+      setCase(0);
+    });
+    document.getElementById('simLayer').addEventListener('input', drawSim);
+    ['sim64', 'sim256'].forEach(id => document.getElementById(id).addEventListener('change', drawSim));
+
+    /* ---- AKS: animated schematic ---- */
+    (() => {
+      const sv = document.getElementById('aksSvg');
+      const SERIF = '"DejaVu Serif", Georgia, serif';
+      const G = 4, CS = 22, GAP = 3, GW = G * CS + (G - 1) * GAP, K = 4;
+      const C = { ink: '#1c1c1e', mute: '#555', aks: '#e8890c', q: '#f6cfe6', qS: '#8a8a8a', obj: '#7b68c6', empty: '#f4f4f4', emptyS: '#c9c9c9' };
+      const BG = ['#1f3a68', '#2e5a99', '#4f86c6', '#9cc0e8'];
+      const shade = [[0, 1, 2, 1], [1, 3, 0, 2], [2, 0, 3, 1], [3, 2, 1, 0]];
+      const objAt = (f, r, c) => (r === 1 || r === 2) && c === f;
+      const fill = (f, r, c) => objAt(f, r, c) ? C.obj : BG[shade[r][c]];
+      const changed = (f, r, c) => objAt(f, r, c) !== objAt(f - 1, r, c);
+      const jit = (r, c) => ((r * 7 + c * 13) % 9) / 100;
+      const sim = (f, r, c) => changed(f, r, c) ? 0.22 + jit(r, c) * 2 : 0.97 - jit(r, c);
+      const mix = v => {
+        const t = Math.max(0, Math.min(1, (1 - v) / 0.8));
+        const a = [242, 242, 242], b = [232, 137, 12];
+        return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`;
+      };
+      const defs = el('defs', {}, sv);
+      const m = el('marker', { id: 'akA', viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 6.5, markerHeight: 6.5, orient: 'auto-start-reverse' }, defs);
+      el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#111' }, m);
+      const T = (x, y, s, o = {}, p = sv) => {
+        const t = el('text', Object.assign({ x, y, 'font-size': 21, 'font-family': SERIF, fill: C.ink }, o), p);
+        t.textContent = s;
+        return t;
+      };
+      const KL = (x, y, sub, p = sv, o = {}) => {
+        const t = T(x, y, 'K', Object.assign({ 'font-style': 'italic', 'font-size': 23, 'text-anchor': 'middle' }, o), p);
+        const b = el('tspan', { 'font-size': 16, dy: 6, 'font-style': 'normal' }, t);
+        b.textContent = sub;
+        return t;
+      };
+      const grp = (o = 1) => { const g = el('g', { class: 'ak' }, sv); g.style.opacity = o; return g; };
+      const cell = (x, y, r, c, a, p) => el('rect', Object.assign({ x: x + c * (CS + GAP), y: y + r * (CS + GAP), width: CS, height: CS, rx: 3 }, a), p);
+      const cx = (x, c) => x + c * (CS + GAP) + CS / 2, cy = (y, r) => y + r * (CS + GAP) + CS / 2;
+
+      const Y1 = 64, X = [18, 152, 300, 440], F = 3;
+      const gPrev = grp(), gCur = grp();
+      KL(X[0] + GW / 2, Y1 + GW + 28, 't−1', gPrev);
+      KL(X[1] + GW / 2, Y1 + GW + 28, 't', gCur);
+      const prevCells = [], curCells = [];
+      for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) {
+        prevCells.push(cell(X[0], Y1, r, c, { fill: fill(F - 1, r, c) }, gPrev));
+        curCells.push(cell(X[1], Y1, r, c, { fill: fill(F, r, c), stroke: 'none', 'stroke-width': 3, class: 'ak' }, gCur));
+      }
+      const PR = 1, PC = 0;
+      const links = grp(0);
+      [X[0], X[1]].forEach(x => cell(x, Y1, PR, PC, { fill: 'none', stroke: '#111', 'stroke-width': 2.4 }, links));
+      const ax0 = cx(X[0], PC), ax1 = cx(X[1], PC), ay = Y1 + PR * (CS + GAP) - 2;
+      el('path', { d: `M ${ax0} ${ay} C ${ax0 + 6} ${Y1 - 40}, ${ax1 - 6} ${Y1 - 40}, ${ax1} ${ay}`, fill: 'none', stroke: '#111', 'stroke-width': 1.4, 'stroke-dasharray': '4 3', 'marker-end': 'url(#akA)' }, links);
+      T((ax0 + ax1) / 2, Y1 - 34, 'same position', { 'text-anchor': 'middle', 'font-size': 18, fill: C.mute, 'font-style': 'italic' }, links);
+      const gSim = grp(0);
+      T(X[2] + GW / 2, Y1 + GW + 28, 'cos(·,·)', { 'text-anchor': 'middle', 'font-size': 21 }, gSim);
+      el('line', { x1: X[1] + GW + 8, y1: Y1 + GW / 2, x2: X[2] - 8, y2: Y1 + GW / 2, stroke: '#111', 'stroke-width': 2, 'marker-end': 'url(#akA)' }, gSim);
+      for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) {
+        const v = sim(F, r, c);
+        cell(X[2], Y1, r, c, { fill: mix(v), stroke: '#bbb', 'stroke-width': 0.8 }, gSim);
+        T(cx(X[2], c), cy(Y1, r) + 3.5, v.toFixed(2).replace(/^0/, ''), { 'text-anchor': 'middle', 'font-size': 11.5, fill: v < 0.5 ? '#fff' : '#555' }, gSim);
+      }
+      const keptSet = f => {
+        const a = [];
+        for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) a.push([sim(f, r, c), r, c]);
+        return new Set(a.sort((p, q) => p[0] - q[0]).slice(0, K).map(o => o[1] * G + o[2]));
+      };
+      const kept = keptSet(F);
+      const gRet = grp(0);
+      KL(X[3] + GW / 2, Y1 + GW + 28, 'retained', gRet, { 'font-size': 23 });
+      el('line', { x1: X[2] + GW + 8, y1: Y1 + GW / 2, x2: X[3] - 8, y2: Y1 + GW / 2, stroke: '#111', 'stroke-width': 2, 'marker-end': 'url(#akA)' }, gRet);
+      for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) {
+        const on = kept.has(r * G + c);
+        cell(X[3], Y1, r, c, on ? { fill: fill(F, r, c), stroke: C.aks, 'stroke-width': 3 } : { fill: C.empty, stroke: C.emptyS, 'stroke-width': 1, 'stroke-dasharray': '2 2' }, gRet);
+      }
+      T(X[3] + GW / 2, Y1 + GW + 57, `keep k = ${K}`, { 'text-anchor': 'middle', 'font-size': 20, fill: C.aks, 'font-weight': 700 }, gRet);
+
+      const Y2 = 312, W2 = [18, 140, 262], QX = 470;
+      const gWin = grp(0);
+      el('line', { x1: 10, y1: Y2 - 70, x2: 550, y2: Y2 - 70, stroke: '#ddd', 'stroke-width': 1 }, gWin);
+      T(18, Y2 - 50, 'Window seen by the next frame', { 'font-size': 20, fill: C.mute }, gWin);
+      el('rect', { x: W2[0] - 8, y: Y2 - 14, width: W2[2] + GW - W2[0] + 16, height: GW + 52, rx: 6, fill: 'none', stroke: '#2f6fd1', 'stroke-width': 2, 'stroke-dasharray': '7 5' }, gWin);
+      const winCells = [], groups = [];
+      const dilated = new Set([0, 2, 2 * G, 2 * G + 2]);
+      [F - 2, F - 1, F].forEach((f, w) => {
+        const ks = w === 0 ? dilated : keptSet(f);
+        KL(W2[w] + GW / 2, Y2 + GW + 28, f === F ? 't' : `t\u2212${F - f}`, gWin, { 'font-size': 21 });
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) {
+          const on = ks.has(r * G + c);
+          winCells.push({ on, e: cell(W2[w], Y2, r, c, { fill: fill(f, r, c), class: 'ak' }, gWin) });
+          if (on) {
+            const x = W2[w] + c * (CS + GAP), y = Y2 + r * (CS + GAP);
+            x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + CS); y1 = Math.max(y1, y + CS);
+          }
+        }
+        groups.push({ x0, y0, x1, y1 });
+        if (w === 0) {
+          for (const i of ks) {
+            const r = Math.floor(i / G), c = i % G;
+            el('rect', { x: W2[w] + c * (CS + GAP) - 2, y: Y2 + r * (CS + GAP) - 2, width: CS + 4, height: CS + 4, rx: 4, fill: 'none', stroke: C.aks, 'stroke-width': 2.6 }, gWin);
+          }
+        } else {
+          el('rect', { x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 5, fill: 'none', stroke: C.aks, 'stroke-width': 2.6 }, gWin);
+        }
+      });
+      [0, 1, 2].forEach(k => el('rect', { x: QX, y: Y2 + 6 + k * 26, width: 22, height: 22, fill: C.q, stroke: C.qS, 'stroke-width': 1.2 }, gWin));
+      T(QX + 11, Y2 + GW + 28, 'Q', { 'text-anchor': 'middle', 'font-size': 21, 'font-style': 'italic' }, gWin);
+      T(QX + 11, Y2 + GW + 50, 'frame t+1', { 'text-anchor': 'middle', 'font-size': 17, fill: C.mute }, gWin);
+      const ma = el('marker', { id: 'akO', viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, defs);
+      el('path', { d: 'M0,0 L10,5 L0,10 z', fill: C.aks }, ma);
+      groups.forEach((g, w) => {
+        const tx = (g.x0 + g.x1) / 2, ty = g.y0 - 5, sx = QX - 4, sy = Y2 + 18 + w * 10, top = Y2 - 22 - w * 9;
+        el('path', { d: `M ${sx} ${sy} C ${sx - 50} ${top}, ${tx + 40} ${top}, ${tx} ${ty}`, fill: 'none', stroke: C.aks, 'stroke-width': 2, 'marker-end': 'url(#akO)' }, gWin);
+      });
+      const count = T(552, Y2 - 50, '', { 'text-anchor': 'end', 'font-size': 20, 'font-weight': 700, fill: C.aks }, gWin);
+
+      const show = (g, on) => g.style.opacity = on ? 1 : 0;
+      function set(p) {
+        show(links, p === 1); show(gSim, p >= 2); show(gRet, p >= 3); show(gWin, p >= 4);
+        curCells.forEach((e, i) => {
+          const k = kept.has(i);
+          e.setAttribute('stroke', p >= 3 && k ? C.aks : 'none');
+          e.style.opacity = p >= 3 && !k ? 0.35 : 1;
+        });
+        winCells.forEach(w => w.e.style.opacity = p >= 4 && !w.on ? 0.22 : 1);
+        count.textContent = p >= 4 ? `${winCells.filter(w => w.on).length} of ${winCells.length} keys` : '';
+      }
+      const steps = sv.closest('.aks').querySelectorAll('.kvstep');
+      const mark = s => {
+        steps.forEach(x => x.classList.toggle('on', +x.dataset.s === s));
+        document.querySelectorAll('#aksSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === s));
+      };
+      const go = s => { set(s); mark(s); };
+      let step = 1, timer = null, paused = false, visible = false;
+      const stop = () => { clearTimeout(timer); timer = null; };
+      const tick = () => {
+        stop();
+        if (paused || !visible || step === 4) return;
+        timer = setTimeout(() => { step += 1; go(step); tick(); }, 2100);
+      };
+      function play() {
+        paused = false; step = 1; go(1);
+        if (reduce) { step = 4; go(4); return; }
+        tick();
+      }
+      go(1);
+      segGroup('aksSeg', d => { paused = true; stop(); step = +d.s; go(step); });
+      document.getElementById('aksReplay').onclick = play;
+      new IntersectionObserver(es => es.forEach(e => {
+        visible = e.isIntersecting;
+        if (visible) play(); else stop();
+      }), { threshold: 0.3 }).observe(sv);
+    })();
+
+    /* ---- retrieval ensemble strip ---- */
+    const rsv = document.getElementById('rrfSvg');
+    let RRF = null;
+    function drawRRF(layer) {
+      rsv.innerHTML = '';
+      const n = RRF.n_frames, [ca, cb] = RRF.clue_frames[0], clue = new Set();
+      for (let i = ca; i <= cb; i++) clue.add(i);
+      const L = 158, Rr = 618, X = i => L + i * (Rr - L) / (n - 1);
+      const rows = [
+        ['Internal', `AKS cache, layer ${layer}`, RRF.internal_topk[layer], '#7d8597'],
+        ['External', 'PE-Core', RRF.external_topk, '#7b68c6'],
+        ['Fused (MemStream)', 'RRF ensemble', RRF.fused_topk_stored[layer], css('--ms-deep')],
+      ];
+      const qt = el('text', { x: 0, y: 17, style: 'font-size:13.5px;fill:' + css('--ink') }, rsv);
+      el('tspan', { style: 'font-weight:600' }, qt).textContent = 'Question: ';
+      el('tspan', {}, qt).textContent = '\u201c' + RRF.question + '\u201d';
+      const T = 40, RH = 46;
+      el('rect', { x: X(ca) - 2, y: T - 4, width: X(cb) - X(ca) + 4, height: rows.length * RH + 2, fill: css('--clue-wash') }, rsv);
+      rows.forEach(([name, sub, idx, c], k) => {
+        const y = T + k * RH;
+        el('text', { x: 0, y: y + 15, style: 'font-weight:600;fill:' + css('--ink') }, rsv).textContent = name;
+        el('text', { x: 0, y: y + 31, style: 'font-size:11.5px;fill:' + css('--ink3') }, rsv).textContent = sub;
+        el('line', { x1: L, x2: Rr, y1: y + 20, y2: y + 20, stroke: css('--line2'), 'stroke-width': 1 }, rsv);
+        idx.forEach(i => el('rect', { x: X(i) - 1.4, y: y + 6, width: 2.8, height: 28, rx: 1, fill: c, opacity: clue.has(i) ? 1 : 0.55 }, rsv));
+        const h = idx.filter(i => clue.has(i)).length;
+        const t = el('text', { x: Rr + 18, y: y + 25, style: `font-size:14px;font-weight:700;fill:${h ? css('--clue') : css('--rekv-deep')}` }, rsv);
+        t.textContent = `${h} / ${clue.size}`;
+        el('tspan', { style: 'font-size:11.5px;font-weight:400;fill:' + css('--ink3') }, t).textContent = ' clue frames';
+      });
+      const ay = T + rows.length * RH + 12;
+      [0, 60, 120, 180, 240].forEach(v => el('text', { x: X(v), y: ay + 4, 'text-anchor': 'middle' }, rsv).textContent = v);
+      el('text', { x: (L + Rr) / 2, y: ay + 22, 'text-anchor': 'middle' }, rsv).textContent = 'Frame index';
+    }
+    fetch('./static/data/v2/rrf_example.json').then(r => r.json()).then(d => {
+      RRF = d;
+      const g = document.getElementById('rrfSeg');
+      Object.keys(d.internal_topk).forEach(l => {
+        const b = document.createElement('button');
+        b.textContent = l;
+        b.dataset.l = l;
+        b.setAttribute('aria-pressed', +l === d.showcase_layer);
+        g.appendChild(b);
+      });
+      const th = (box, ids) => {
+        box.innerHTML = '';
+        ids.forEach(i => {
+          const f = document.createElement('figure');
+          f.innerHTML = `<img loading="lazy" src="./static/images/v2/rrf/frame_${i}.jpg" alt="Frame ${i}"><figcaption>Frame ${i}</figcaption>`;
+          box.appendChild(f);
+        });
+      };
+      segGroup('rrfSeg', ds => drawRRF(ds.l));
+      drawRRF(String(d.showcase_layer));
+      th(document.getElementById('rrfGood'), [129, 132, 135, 137]);
+    });
+
+    /* ---- qualitative timelines ---- */
+    const ICON_CHECK = 'M13.58 1.21Q13.58 2.21 12.67 3.16L12.58 3.25L7.3 8.81Q5.62 10.57 4.44 11.54Q3.26 12.5 2.77 12.5Q2.26 12.5 1.5 12.02Q0.74 11.54 0.52 11.02Q0.33 10.6 0.17 9.22Q0 7.83 0 6.22Q0 5.34 0.73 4.59Q1.47 3.85 2.35 3.85Q3.2 3.85 3.36 5.39Q3.38 5.57 3.39 5.66Q3.52 6.84 3.7 7.31Q3.88 7.78 4.19 7.78Q4.32 7.78 4.67 7.5Q5.02 7.23 5.5 6.75L10.92 1.38Q11.6 0.7 12.14 0.35Q12.68 0 13.05 0Q13.34 0 13.46 0.21Q13.58 0.43 13.58 0.93Z';
+    const ICON_XMARK = 'M10.58 1.53Q10.53 1.65 10.47 1.75Q10.41 1.85 10.33 1.94L10.31 2.05Q9.29 3.06 8.34 4.13Q7.4 5.2 6.55 6.31Q7.15 7.11 7.77 7.91Q8.39 8.7 9.05 9.49Q8.9 9.96 8.74 10.18Q8.57 10.39 8.33 10.43Q8.24 10.52 8.18 10.64Q8.13 10.77 8.13 10.9V10.93Q8.07 10.98 7.92 11.11Q7.77 11.23 7.69 11.31Q7.56 11.26 7.43 11.18Q7.3 11.09 7.16 10.97Q7.06 11.13 6.92 11.26Q6.77 11.4 6.6 11.51L6.37 11.48Q5.87 10.89 5.4 10.24Q4.93 9.59 4.48 8.87Q3.69 9.86 3.01 10.75Q2.32 11.64 1.72 12.48L1.46 12.5L1.14 12.13L1.21 11.85L1.1 11.77Q1.02 11.78 0.94 11.82Q0.86 11.85 0.71 11.94Q0.49 11.76 0.32 11.54Q0.16 11.32 0.05 11.06Q0.1 10.93 0.18 10.76Q0.27 10.6 0.27 10.58Q0.27 10.5 0.16 10.28Q0.06 10.05 0 9.89Q0.67 9.06 1.41 8.19Q2.15 7.32 2.98 6.38Q2.37 5.28 1.88 4.14Q1.39 3 1.02 1.79Q1.14 1.6 1.29 1.44Q1.43 1.27 1.6 1.14Q1.75 1.25 1.82 1.31Q1.89 1.37 1.96 1.43Q2.03 1.4 2.09 1.36Q2.16 1.32 2.22 1.27Q2.22 1.12 2.24 1.02Q2.27 0.92 2.35 0.83L2.67 0.75Q2.99 0.97 3.96 2.47Q4.61 3.47 5.03 4.09Q6 2.97 7.02 1.95Q8.03 0.93 9.09 0Q9.3 0.09 9.47 0.24Q9.64 0.39 9.75 0.6L9.65 0.8Q9.7 0.89 9.77 0.96Q9.84 1.02 9.92 1.07H10.24Z';
+    fetch('./static/data/v2/timelines.json').then(r => r.json()).then(list => {
+      list.forEach(d => {
+        const box = document.querySelector(`.tl[data-id="${d.id}"]`);
+        if (!box) return;
+        const sv = el('svg', { viewBox: '0 0 760 118', role: 'img', 'aria-label': 'Frames retrieved by ReKV and MemStream across the video' }, box);
+        const L = 110, Rr = 560, n = d.n, X = i => L + i * (Rr - L) / (n - 1), clue = new Set();
+        d.clue.forEach(([a, b]) => {
+          for (let i = a; i <= b; i++) clue.add(i);
+          el('rect', { x: X(a) - 2, y: 2, width: Math.max(4, X(b) - X(a) + 4), height: 84, fill: css('--clue-wash') }, sv);
+        });
+        [['ReKV', d.rekv, css('--rekv-deep')], ['MemStream', d.memstream, css('--ms-deep')]].forEach(([name, m, c], k) => {
+          const y = 8 + k * 40;
+          const sc = m.correct ? css('--clue') : css('--rekv-deep');
+          el('text', { x: 0, y: y + 20, style: 'font-weight:600;fill:' + c }, sv).textContent = name;
+          el('line', { x1: L, x2: Rr, y1: y + 15, y2: y + 15, stroke: css('--line2') }, sv);
+          m.retrieved.forEach(i => el('rect', { x: X(i) - 1.3, y: y + 3, width: 2.6, height: 24, rx: 1, fill: c, opacity: clue.has(i) ? 1 : 0.5 }, sv));
+          el('path', { d: m.correct ? ICON_CHECK : ICON_XMARK, fill: sc, transform: `translate(${Rr + 16 + (m.correct ? 0 : 1.5)}, ${y + 9})` }, sv);
+          const t = el('text', { x: Rr + 34, y: y + 20, style: 'font-size:13px;fill:' + css('--ink') }, sv);
+          el('tspan', { style: `font-weight:700;fill:${sc}` }, t).textContent = m.correct ? 'correct' : 'wrong';
+          el('tspan', { style: 'font-size:12px;fill:' + css('--ink3') }, t).textContent = ` (${m.hits} / ${clue.size} clue frames)`;
+        });
+        [0, Math.round(n / 2), n - 1].forEach(v => el('text', { x: X(v), y: 106, 'text-anchor': 'middle' }, sv).textContent = v);
+        el('text', { x: Rr + 16, y: 106, style: 'fill:' + css('--ink3') }, sv).textContent = `frame index (of ${n})`;
+      });
+    });
+
+    /* ---- quantitative results tabs + layer-wise recall chart ---- */
+    let recallChart = null;
+    document.querySelector('.res-tabs').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      document.querySelectorAll('.res-tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+      document.querySelectorAll('.tabpane').forEach(p => p.hidden = p.id !== b.dataset.tab);
+      if (b.dataset.tab === 't-recall' && !recallChart) buildRecall();
+    });
+    function buildRecall() {
+      fetch('./static/data/layer_recall.json').then(r => r.json()).then(d => {
+        const mk = (k, label, c) => ({ label, data: d[k].mean, borderColor: c, backgroundColor: c, borderWidth: 3, pointRadius: 3, tension: 0.25 });
+        Chart.defaults.font.family = css('--sans');
+        recallChart = new Chart(document.getElementById('recallChart'), {
+          type: 'line',
+          data: {
+            labels: d.full.layer,
+            datasets: [mk('full', 'Full SWA', '#8c8c8c'), mk('aks', 'AKS', '#f0a03c'), mk('ens', 'AKS + Retrieval Ensemble', '#5b7bd5')]
+          },
+          options: {
+            maintainAspectRatio: false,
+            layout: { padding: { top: 16, right: 24, left: 6 } },
+            animation: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { title: i => 'Layer ' + i[0].label, label: c => `${c.dataset.label}: ${c.raw.toFixed(2)}` } }
+            },
+            scales: {
+              x: { title: { display: true, text: 'Layer' }, grid: { display: false } },
+              y: { min: 0, max: 0.7, ticks: { stepSize: 0.1 }, title: { display: true, text: 'Mean recall' } }
+            }
+          }
+        });
+      });
+    }
+    document.querySelectorAll('#t-recall input[type=checkbox]').forEach(cb => {
+      cb.onchange = () => {
+        if (recallChart) {
+          recallChart.setDatasetVisibility(+cb.dataset.s, cb.checked);
+          recallChart.update();
+        }
+      };
+    });
+
+    /* ---- qualitative stepper ---- */
+    const slides = [...document.querySelectorAll('#qual .slide')], dots = document.getElementById('qDots');
+    let qi = 0;
+    slides.forEach((_, i) => {
+      const s = document.createElement('span');
+      s.onclick = () => show(i);
+      dots.appendChild(s);
+    });
+    function show(i) {
+      qi = (i + slides.length) % slides.length;
+      slides.forEach((s, j) => s.classList.toggle('on', j === qi));
+      [...dots.children].forEach((d, j) => d.classList.toggle('on', j === qi));
+    }
+    show(0);
+    document.getElementById('qPrev').onclick = () => show(qi - 1);
+    document.getElementById('qNext').onclick = () => show(qi + 1);
+    let qualVisible = false;
+    new IntersectionObserver(es => es.forEach(e => qualVisible = e.isIntersecting), { threshold: 0.3 }).observe(document.getElementById('qual'));
+    document.addEventListener('keydown', e => {
+      if (!qualVisible || e.target.closest('input, button, select, textarea, .seg')) return;
+      if (e.key === 'ArrowLeft') show(qi - 1);
+      if (e.key === 'ArrowRight') show(qi + 1);
+    });
+
+    /* ---- BibTeX copy ---- */
+    document.getElementById('bibCopy').onclick = e => {
+      navigator.clipboard.writeText(document.getElementById('bibText').textContent).then(() => {
+        const b = e.currentTarget;
+        b.innerHTML = '<i class="fas fa-check"></i> Copied';
+        setTimeout(() => b.innerHTML = '<i class="far fa-copy"></i> Copy', 1500);
+      });
+    };
+  })();
+  </script>
 
 </body>
 
